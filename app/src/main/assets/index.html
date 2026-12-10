@@ -6,90 +6,135 @@
 <title>PhotoCraft Pro</title>
 <style>
   :root {
-    --bg: #121418;
-    --panel: #1b1e24;
-    --panel2: #242830;
+    --bg: #0e0f12;
+    --glass: rgba(28, 30, 36, 0.88);
+    --surface: #23262e;
+    --surface2: #2d313c;
     --accent: #38bdf8;
-    --text: #f1f5f9;
+    --text: #f8fafc;
     --muted: #94a3b8;
-    --border: #2e3440;
+    --border: rgba(255, 255, 255, 0.1);
   }
   * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
     font-family: system-ui, -apple-system, sans-serif;
-    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+    overflow: hidden;
   }
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 10px; background: var(--panel); border-bottom: 1px solid var(--border);
-    gap: 6px;
-  }
-  .brand { font-weight: 700; font-size: 14px; color: var(--accent); letter-spacing: 0.4px; }
-  .btn-row { display: flex; gap: 6px; align-items: center; }
-  button {
-    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
-  }
-  button.primary { background: var(--accent); color: #09111a; border-color: var(--accent); }
-  button.active { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: var(--accent); }
-  button:disabled { opacity: 0.4; }
 
-  .workspace { flex: 1; display: flex; overflow: hidden; position: relative; }
-  .left-rail {
-    width: 52px; background: var(--panel); border-right: 1px solid var(--border);
-    display: flex; flex-direction: column; align-items: center; padding: 8px 4px; gap: 8px;
-  }
-  .tool-btn {
-    width: 42px; height: 42px; border-radius: 10px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; font-size: 10px; padding: 2px;
-  }
-  .tool-btn span { font-size: 16px; line-height: 1; margin-bottom: 2px; }
-
-  .canvas-wrap {
-    flex: 1; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle, #1e222b 0%, #101216 100%);
-    overflow: hidden; position: relative; touch-action: none;
+  /* Fullscreen Studio Canvas */
+  .studio {
+    position: relative; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, #1a1c22 0%, #0d0e11 100%);
+    touch-action: none;
   }
   .checkerboard {
-    position: relative; box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    border-radius: 4px;
     background-image:
-      linear-gradient(45deg, #2a2f3a 25%, transparent 25%),
-      linear-gradient(-45deg, #2a2f3a 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #2a2f3a 75%),
-      linear-gradient(-45deg, transparent 75%, #2a2f3a 75%);
+      linear-gradient(45deg, #242731 25%, transparent 25%),
+      linear-gradient(-45deg, #242731 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #242731 75%),
+      linear-gradient(-45deg, transparent 75%, #242731 75%);
     background-size: 16px 16px;
     background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-    background-color: #1f232c;
+    background-color: #1b1e26;
+    transition: transform 0.08s ease-out;
   }
-  canvas#viewCanvas { display: block; max-width: 100%; max-height: 100%; touch-action: none; }
+  canvas#viewCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  .bottom-dock {
-    background: var(--panel); border-top: 1px solid var(--border);
-    padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; max-height: 40vh;
+  /* Procreate Top Floating Bar */
+  .top-bar {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    pointer-events: none; z-index: 20;
   }
-  .dock-tabs { display: flex; gap: 6px; justify-content: space-between; align-items: center; }
-  .controls-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-  .ctrl-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
-  .ctrl-row label { min-width: 68px; color: var(--text); }
-  .ctrl-row input[type="range"] { flex: 1; accent-color: var(--accent); }
-  .ctrl-row input[type="text"], select {
-    flex: 1; background: var(--panel2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 6px; padding: 6px 8px; font-size: 12px;
+  .pill-group {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 4px;
+    pointer-events: auto; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
   }
-  .colors { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; }
-  .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
-  .swatch.active { border-color: var(--accent); transform: scale(1.1); }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 10px; border: none;
+    background: transparent; color: var(--text); font-size: 17px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-weight: 600;
+  }
+  .icon-btn.active { background: rgba(56, 189, 248, 0.22); color: var(--accent); }
+  .icon-btn.save-btn { background: var(--accent); color: #09111a; width: auto; padding: 0 12px; font-size: 12px; }
+  .color-disc {
+    width: 28px; height: 28px; border-radius: 50%; margin: 0 4px;
+    border: 2px solid #ffffff; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
 
-  .layer-item {
-    display: flex; align-items: center; gap: 6px; background: var(--panel2);
-    padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px;
+  /* Procreate Left Vertical Sidebar */
+  .left-sidebar {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    z-index: 20;
   }
-  .layer-item.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+  .slider-capsule {
+    background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 10px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .v-label { font-size: 10px; color: var(--muted); font-weight: 600; }
+  input[type="range"].vertical {
+    writing-mode: bt-lr; -webkit-appearance: slider-vertical;
+    width: 22px; height: 95px; accent-color: var(--accent); margin: 0;
+  }
+
+  /* Floating Popovers */
+  .popover {
+    position: absolute; top: 60px; right: 10px; width: 285px; max-width: calc(100% - 20px);
+    max-height: 70vh; overflow-y: auto;
+    background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.65); z-index: 30; display: none;
+    flex-direction: column; gap: 10px;
+  }
+  .popover.left-pop { right: auto; left: 10px; }
+  .popover.show { display: flex; }
+  .pop-title {
+    font-size: 13px; font-weight: 700; color: var(--text);
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pro-btn {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .pro-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.18); color: var(--accent); }
+  .pro-btn.primary { background: var(--accent); color: #09111a; border-color: var(--accent); }
+  .row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .row input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .row input[type="text"], .row select {
+    flex: 1; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 9px; font-size: 12px;
+  }
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .swatch { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; }
+  .swatch.active { border-color: #fff; transform: scale(1.12); }
+
+  .layer-card {
+    display: flex; align-items: center; gap: 6px; background: var(--surface);
+    padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border); font-size: 12px;
+  }
+  .layer-card.active { border-color: var(--accent); background: rgba(56,189,248,0.14); }
   .layer-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini-btn {
+    background: var(--surface2); color: var(--text); border: none; border-radius: 6px;
+    padding: 4px 7px; font-size: 11px; cursor: pointer;
+  }
 
   .loader {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
     align-items: center; justify-content: center; flex-direction: column; z-index: 99; gap: 10px;
   }
   .loader.show { display: flex; }
@@ -102,100 +147,75 @@
 </head>
 <body>
 
-<div class="topbar">
-  <div class="brand">PhotoCraft Pro</div>
-  <div class="btn-row">
-    <button onclick="openPhoto()">Open</button>
-    <button onclick="undo()" id="undoBtn">↩</button>
-    <button onclick="redo()" id="redoBtn">↪</button>
-    <button onclick="runAiCutout()">AI Cutout</button>
-    <button class="primary" onclick="exportImage()">Save</button>
-  </div>
-</div>
-
-<div class="workspace">
-  <div class="left-rail">
-    <button class="tool-btn active" id="tool-brush" onclick="setTool('brush')"><span>🖌️</span>Brush</button>
-    <button class="tool-btn" id="tool-eraser" onclick="setTool('eraser')"><span>🧽</span>Erase</button>
-    <button class="tool-btn" id="tool-move" onclick="setTool('move')"><span>✋</span>Move</button>
-    <button class="tool-btn" id="tool-text" onclick="setTool('text')"><span>🔤</span>Text</button>
-    <button class="tool-btn" id="tool-adjust" onclick="setTool('adjust')"><span>🎛️</span>Adjust</button>
+<div class="studio" id="studioWrap">
+  <div class="checkerboard" id="board">
+    <canvas id="viewCanvas" width="1000" height="1000"></canvas>
   </div>
 
-  <div class="canvas-wrap" id="canvasWrap">
-    <div class="checkerboard" id="board">
-      <canvas id="viewCanvas" width="900" height="900"></canvas>
-    </div>
-  </div>
-</div>
-
-<div class="bottom-dock">
-  <div class="dock-tabs">
-    <div class="btn-row">
-      <button class="active" id="tab-tool" onclick="setDock('tool')">Tool Options</button>
-      <button id="tab-layers" onclick="setDock('layers')">Layers (<span id="layerCount">1</span>)</button>
-    </div>
-    <button onclick="addLayer()">+ Layer</button>
-  </div>
-
-  <div class="controls-scroll" id="dockTool">
-    <div id="panel-brush">
-      <div class="colors" id="colorSwatches"></div>
-      <div class="ctrl-row" style="margin-top:6px;">
-        <label>Size: <span id="lblSize">14</span></label>
-        <input type="range" min="2" max="80" value="14" oninput="brushSize=+this.value; lblSize.textContent=this.value" />
-      </div>
-      <div class="ctrl-row">
-        <label>Opacity: <span id="lblAlpha">100</span>%</label>
-        <input type="range" min="10" max="100" value="100" oninput="brushAlpha=this.value/100; lblAlpha.textContent=this.value" />
-      </div>
+  <!-- Top Floating Procreate Bar -->
+  <div class="top-bar">
+    <div class="pill-group">
+      <button class="icon-btn" onclick="openPhoto()" title="Open Photo">📁</button>
+      <button class="icon-btn" id="btn-adjust" onclick="togglePop('pop-adjust', 'btn-adjust')" title="Adjust & AI">✨</button>
+      <button class="icon-btn" id="btn-move" onclick="setTool('move')" title="Move & Zoom">✋</button>
+      <button class="icon-btn save-btn" onclick="exportImage()">Export</button>
     </div>
 
-    <div id="panel-move" style="display:none;">
-      <div class="ctrl-row"><label>Drag</label><span>Drag anywhere on canvas to move active layer</span></div>
-      <div class="ctrl-row">
-        <label>Zoom View</label>
-        <input type="range" min="50" max="250" value="100" oninput="zoomLevel=this.value/100; applyZoom()" />
-        <button onclick="zoomLevel=1; applyZoom()">Reset</button>
-      </div>
-    </div>
-
-    <div id="panel-text" style="display:none;">
-      <div class="ctrl-row">
-        <input type="text" id="txtInput" value="PhotoCraft" placeholder="Enter text..." />
-        <button class="primary" onclick="stampText()">Add Text</button>
-      </div>
-      <div class="ctrl-row">
-        <label>Font</label>
-        <select id="txtFont">
-          <option value="sans-serif">Clean Sans</option>
-          <option value="serif">Classic Serif</option>
-          <option value="monospace">Monospace</option>
-          <option value="cursive">Script / Cursive</option>
-        </select>
-        <label style="min-width:45px;">Size</label>
-        <input type="range" id="txtSize" min="24" max="140" value="64" />
-      </div>
-      <div class="colors" id="textSwatches"></div>
-    </div>
-
-    <div id="panel-adjust" style="display:none;">
-      <div class="ctrl-row"><label>Brightness</label><input type="range" id="adjBright" min="50" max="160" value="100" oninput="render()" /></div>
-      <div class="ctrl-row"><label>Contrast</label><input type="range" id="adjContrast" min="50" max="180" value="100" oninput="render()" /></div>
-      <div class="ctrl-row"><label>Saturate</label><input type="range" id="adjSat" min="0" max="200" value="100" oninput="render()" /></div>
-      <div class="ctrl-row">
-        <button onclick="adjBright.value=100; adjContrast.value=115; adjSat.value=0; render()">B&amp;W Stencil</button>
-        <button onclick="adjBright.value=100; adjContrast.value=100; adjSat.value=100; render()">Reset</button>
-      </div>
+    <div class="pill-group">
+      <button class="icon-btn active" id="btn-brush" onclick="selectPaintTool('brush', 'pop-brush')" title="Brush">🖌️</button>
+      <button class="icon-btn" id="btn-eraser" onclick="selectPaintTool('eraser', null)" title="Eraser">🧽</button>
+      <button class="icon-btn" id="btn-text" onclick="togglePop('pop-text', 'btn-text')" title="Text">Aa</button>
+      <button class="icon-btn" id="btn-layers" onclick="togglePop('pop-layers', 'btn-layers')" title="Layers">📑</button>
+      <div class="color-disc" id="colorDisc" onclick="togglePop('pop-color', null)"></div>
     </div>
   </div>
 
-  <div class="controls-scroll" id="dockLayers" style="display:none;">
+  <!-- Left Vertical Sliders + Undo/Redo -->
+  <div class="left-sidebar">
+    <div class="slider-capsule">
+      <div class="v-label" id="lblSize">14px</div>
+      <input type="range" class="vertical" min="2" max="90" value="14" oninput="brushSize=+this.value; lblSize.textContent=this.value+'px'" />
+      <div class="v-label" id="lblAlpha">100%</div>
+      <input type="range" class="vertical" min="10" max="100" value="100" oninput="brushAlpha=this.value/100; lblAlpha.textContent=this.value+'%'" />
+    </div>
+    <div class="pill-group" style="flex-direction:column;">
+      <button class="icon-btn" onclick="undo()">↩</button>
+      <button class="icon-btn" onclick="redo()">↪</button>
+    </div>
+  </div>
+
+  <!-- Brush Studio Popover -->
+  <div class="popover" id="pop-brush">
+    <div class="pop-title"><span>Brush Library</span><button class="mini-btn" onclick="closePops()">✕</button></div>
+    <div class="chip-grid" id="brushList">
+      <button class="pro-btn active" onclick="setBrushType('pen', this)">Monoline Pen</button>
+      <button class="pro-btn" onclick="setBrushType('airbrush', this)">Soft Airbrush</button>
+      <button class="pro-btn" onclick="setBrushType('neon', this)">Neon Glow</button>
+      <button class="pro-btn" onclick="setBrushType('marker', this)">Flat Marker</button>
+    </div>
+  </div>
+
+  <!-- Color Picker Popover -->
+  <div class="popover" id="pop-color">
+    <div class="pop-title"><span>Colors</span><button class="mini-btn" onclick="closePops()">✕</button></div>
+    <div class="row"><span>Custom:</span><input type="color" id="nativeColor" value="#38bdf8" oninput="pickColor(this.value)" style="flex:1; height:34px; border:none; background:none;" /></div>
+    <div class="swatches" id="colorSwatches"></div>
+  </div>
+
+  <!-- Layers Popover -->
+  <div class="popover" id="pop-layers">
+    <div class="pop-title">
+      <span>Layers</span>
+      <button class="pro-btn primary" style="padding:4px 10px;" onclick="addLayer()">+ New</button>
+    </div>
     <div id="layersList" style="display:flex; flex-direction:column; gap:6px;"></div>
-    <div class="ctrl-row" style="margin-top:4px;">
-      <label>Opacity</label>
+    <div class="row">
+      <span>Opacity</span>
       <input type="range" id="layerOpacity" min="0" max="100" value="100" oninput="updateActiveLayerProp('opacity', this.value/100)" />
-      <select id="layerBlend" onchange="updateActiveLayerProp('blend', this.value)" style="max-width:110px;">
+    </div>
+    <div class="row">
+      <span>Blend</span>
+      <select id="layerBlend" onchange="updateActiveLayerProp('blend', this.value)">
         <option value="source-over">Normal</option>
         <option value="multiply">Multiply</option>
         <option value="screen">Screen</option>
@@ -205,11 +225,41 @@
       </select>
     </div>
   </div>
+
+  <!-- Text / Font Popover -->
+  <div class="popover" id="pop-text">
+    <div class="pop-title"><span>Typography</span><button class="mini-btn" onclick="closePops()">✕</button></div>
+    <div class="row"><input type="text" id="txtInput" value="PhotoCraft" placeholder="Type text..." /></div>
+    <div class="row">
+      <select id="txtFont">
+        <option value="sans-serif">Clean Sans</option>
+        <option value="serif">Classic Serif</option>
+        <option value="monospace">Monospace</option>
+        <option value="cursive">Script / Cursive</option>
+      </select>
+      <input type="range" id="txtSize" min="28" max="150" value="72" />
+    </div>
+    <button class="pro-btn primary" onclick="stampText(); closePops()">Add Text Layer</button>
+  </div>
+
+  <!-- Adjustments & Offline AI Popover -->
+  <div class="popover left-pop" id="pop-adjust">
+    <div class="pop-title"><span>Adjustments &amp; AI</span><button class="mini-btn" onclick="closePops()">✕</button></div>
+    <button class="pro-btn primary" onclick="closePops(); runAiCutout()">✨ Offline AI BG Cutout</button>
+    <div class="row"><span>Zoom</span><input type="range" min="50" max="250" value="100" oninput="zoomLevel=this.value/100; board.style.transform='scale('+zoomLevel+')'" /></div>
+    <div class="row"><span>Bright</span><input type="range" id="adjBright" min="50" max="160" value="100" oninput="render()" /></div>
+    <div class="row"><span>Contrast</span><input type="range" id="adjContrast" min="50" max="180" value="100" oninput="render()" /></div>
+    <div class="row"><span>Saturate</span><input type="range" id="adjSat" min="0" max="200" value="100" oninput="render()" /></div>
+    <div class="chip-grid">
+      <button class="pro-btn" onclick="adjBright.value=100; adjContrast.value=120; adjSat.value=0; render()">B&amp;W Stencil</button>
+      <button class="pro-btn" onclick="adjBright.value=100; adjContrast.value=100; adjSat.value=100; zoomLevel=1; board.style.transform='scale(1)'; render()">Reset All</button>
+    </div>
+  </div>
 </div>
 
 <div class="loader" id="loader">
   <div class="spinner"></div>
-  <div style="font-size:13px;">Running Offline AI Cutout...</div>
+  <div style="font-size:13px;">Running Offline AI...</div>
 </div>
 
 <input type="file" id="fallbackFile" accept="image/*" style="display:none;" onchange="handleFallbackFile(this)" />
@@ -217,11 +267,11 @@
 const viewCanvas = document.getElementById('viewCanvas');
 const vctx = viewCanvas.getContext('2d');
 const board = document.getElementById('board');
-const palette = ['#ffffff', '#000000', '#38bdf8', '#facc15', '#ef4444', '#10b981', '#a855f7', '#fb7185'];
+const palette = ['#ffffff','#000000','#38bdf8','#facc15','#ef4444','#10b981','#a855f7','#fb7185','#f97316','#14b8a6','#64748b','#eab308'];
 
 let tool = 'brush';
+let brushType = 'pen';
 let brushColor = '#38bdf8';
-let textColor = '#ffffff';
 let brushSize = 14;
 let brushAlpha = 1;
 let zoomLevel = 1;
@@ -243,6 +293,7 @@ function createLayer(name) {
 function init() {
   layers = [createLayer('Layer 1')];
   activeIdx = 0;
+  document.getElementById('colorDisc').style.background = brushColor;
   fitBoard();
   buildSwatches();
   saveHistory();
@@ -251,77 +302,79 @@ function init() {
 }
 
 function fitBoard() {
-  const wrap = document.getElementById('canvasWrap');
-  const maxW = wrap.clientWidth - 20;
-  const maxH = wrap.clientHeight - 20;
+  const wrap = document.getElementById('studioWrap');
+  const maxW = wrap.clientWidth - 88;
+  const maxH = wrap.clientHeight - 90;
   const ratio = viewCanvas.width / viewCanvas.height;
   let w = maxW, h = w / ratio;
   if (h > maxH) { h = maxH; w = h * ratio; }
-  board.style.width = w + 'px';
-  board.style.height = h + 'px';
-  viewCanvas.style.width = '100%';
-  viewCanvas.style.height = '100%';
+  board.style.width = Math.max(180, w) + 'px';
+  board.style.height = Math.max(180, h) + 'px';
 }
 window.addEventListener('resize', fitBoard);
 
-function applyZoom() {
-  board.style.transform = `scale(${zoomLevel})`;
+function buildSwatches() {
+  const wrap = document.getElementById('colorSwatches');
+  palette.forEach(col => {
+    const s = document.createElement('div');
+    s.className = 'swatch' + (col === brushColor ? ' active' : '');
+    s.style.background = col;
+    s.onclick = () => pickColor(col);
+    wrap.appendChild(s);
+  });
 }
 
-function buildSwatches() {
-  const bWrap = document.getElementById('colorSwatches');
-  const tWrap = document.getElementById('textSwatches');
-  palette.forEach(col => {
-    const s1 = document.createElement('div');
-    s1.className = 'swatch' + (col === brushColor ? ' active' : '');
-    s1.style.background = col;
-    s1.onclick = () => {
-      brushColor = col;
-      bWrap.querySelectorAll('.swatch').forEach(el => el.classList.remove('active'));
-      s1.classList.add('active');
-    };
-    bWrap.appendChild(s1);
-
-    const s2 = document.createElement('div');
-    s2.className = 'swatch' + (col === textColor ? ' active' : '');
-    s2.style.background = col;
-    s2.onclick = () => {
-      textColor = col;
-      tWrap.querySelectorAll('.swatch').forEach(el => el.classList.remove('active'));
-      s2.classList.add('active');
-    };
-    tWrap.appendChild(s2);
+function pickColor(col) {
+  brushColor = col;
+  document.getElementById('colorDisc').style.background = col;
+  document.getElementById('nativeColor').value = col;
+  document.querySelectorAll('#colorSwatches .swatch').forEach(el => {
+    el.classList.toggle('active', el.style.backgroundColor === col);
   });
+}
+
+function closePops() {
+  document.querySelectorAll('.popover').forEach(p => p.classList.remove('show'));
+}
+
+function togglePop(popId, btnId) {
+  const pop = document.getElementById(popId);
+  const wasOpen = pop.classList.contains('show');
+  closePops();
+  if (!wasOpen) pop.classList.add('show');
 }
 
 function setTool(t) {
   tool = t;
-  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tool-' + t).classList.add('active');
-  setDock('tool');
-  ['brush', 'move', 'text', 'adjust'].forEach(p => {
-    document.getElementById('panel-' + p).style.display = (t === p || (t === 'eraser' && p === 'brush')) ? 'block' : 'none';
-  });
+  closePops();
+  ['btn-brush','btn-eraser','btn-move'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const el = document.getElementById('btn-' + t);
+  if (el) el.classList.add('active');
 }
 
-function setDock(mode) {
-  document.getElementById('dockTool').style.display = mode === 'tool' ? 'flex' : 'none';
-  document.getElementById('dockLayers').style.display = mode === 'layers' ? 'flex' : 'none';
-  document.getElementById('tab-tool').classList.toggle('active', mode === 'tool');
-  document.getElementById('tab-layers').classList.toggle('active', mode === 'layers');
+function selectPaintTool(t, popId) {
+  const already = (tool === t);
+  setTool(t);
+  if (already && popId) togglePop(popId, null);
+}
+
+function setBrushType(type, btn) {
+  brushType = type;
+  document.querySelectorAll('#brushList .pro-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  closePops();
 }
 
 function getPt(e) {
   const r = viewCanvas.getBoundingClientRect();
-  const touch = e.touches ? e.touches[0] : e;
   return {
-    x: (touch.clientX - r.left) * (viewCanvas.width / r.width),
-    y: (touch.clientY - r.top) * (viewCanvas.height / r.height)
+    x: (e.clientX - r.left) * (viewCanvas.width / r.width),
+    y: (e.clientY - r.top) * (viewCanvas.height / r.height)
   };
 }
 
 viewCanvas.addEventListener('pointerdown', e => {
-  if (tool === 'text' || tool === 'adjust') return;
+  closePops();
   isDrawing = true;
   lastPt = getPt(e);
   if (tool === 'brush' || tool === 'eraser') drawStroke(lastPt, lastPt);
@@ -353,17 +406,27 @@ function drawStroke(p1, p2) {
   const lay = layers[activeIdx];
   const ctx = lay.ctx;
   ctx.save();
-  ctx.lineCap = 'round';
+  ctx.lineCap = brushType === 'marker' ? 'square' : 'round';
   ctx.lineJoin = 'round';
   ctx.lineWidth = brushSize;
+
   if (tool === 'eraser') {
     ctx.globalCompositeOperation = 'destination-out';
     ctx.strokeStyle = 'rgba(0,0,0,1)';
   } else {
     ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = brushAlpha;
+    ctx.globalAlpha = brushType === 'airbrush' ? brushAlpha * 0.35 : brushAlpha;
     ctx.strokeStyle = brushColor;
+    if (brushType === 'airbrush') {
+      ctx.shadowColor = brushColor;
+      ctx.shadowBlur = brushSize * 0.9;
+    } else if (brushType === 'neon') {
+      ctx.shadowColor = brushColor;
+      ctx.shadowBlur = brushSize * 1.4;
+      ctx.strokeStyle = '#ffffff';
+    }
   }
+
   ctx.beginPath();
   ctx.moveTo(p1.x - lay.x, p1.y - lay.y);
   ctx.lineTo(p2.x - lay.x, p2.y - lay.y);
@@ -380,14 +443,15 @@ function stampText() {
   const lay = createLayer('Text: ' + txt.slice(0, 10));
   lay.ctx.save();
   lay.ctx.font = `bold ${size}px ${font}`;
-  lay.ctx.fillStyle = textColor;
+  lay.ctx.fillStyle = brushColor;
   lay.ctx.textAlign = 'center';
   lay.ctx.shadowColor = 'rgba(0,0,0,0.75)';
-  lay.ctx.shadowBlur = 10;
+  lay.ctx.shadowBlur = 12;
   lay.ctx.fillText(txt, viewCanvas.width / 2, viewCanvas.height / 2);
   lay.ctx.restore();
   layers.push(lay);
   activeIdx = layers.length - 1;
+  setTool('move');
   saveHistory();
   render();
   renderLayersUI();
@@ -424,19 +488,18 @@ function updateActiveLayerProp(key, val) {
 }
 
 function renderLayersUI() {
-  document.getElementById('layerCount').textContent = layers.length;
   const list = document.getElementById('layersList');
   list.innerHTML = '';
   for (let i = layers.length - 1; i >= 0; i--) {
     const l = layers[i];
     const row = document.createElement('div');
-    row.className = 'layer-item' + (i === activeIdx ? ' active' : '');
+    row.className = 'layer-card' + (i === activeIdx ? ' active' : '');
     row.innerHTML = `
-      <button onclick="event.stopPropagation(); layers[${i}].visible=!layers[${i}].visible; render(); renderLayersUI()">${l.visible ? '👁️' : '🚫'}</button>
+      <button class="mini-btn" onclick="event.stopPropagation(); layers[${i}].visible=!layers[${i}].visible; render(); renderLayersUI()">${l.visible ? '👁️' : '🚫'}</button>
       <div class="layer-name">${l.name}</div>
-      <button onclick="event.stopPropagation(); moveLayer(${i}, 1)">▲</button>
-      <button onclick="event.stopPropagation(); moveLayer(${i}, -1)">▼</button>
-      <button onclick="event.stopPropagation(); delLayer(${i})" style="color:#f87171;">✕</button>
+      <button class="mini-btn" onclick="event.stopPropagation(); moveLayer(${i}, 1)">▲</button>
+      <button class="mini-btn" onclick="event.stopPropagation(); moveLayer(${i}, -1)">▼</button>
+      <button class="mini-btn" onclick="event.stopPropagation(); delLayer(${i})" style="color:#f87171;">✕</button>
     `;
     row.onclick = () => {
       activeIdx = i;
@@ -449,10 +512,10 @@ function renderLayersUI() {
 }
 
 function moveLayer(i, dir) {
-  const target = i + dir;
-  if (target < 0 || target >= layers.length) return;
-  [layers[i], layers[target]] = [layers[target], layers[i]];
-  activeIdx = target;
+  const t = i + dir;
+  if (t < 0 || t >= layers.length) return;
+  [layers[i], layers[t]] = [layers[t], layers[i]];
+  activeIdx = t;
   render();
   renderLayersUI();
 }
@@ -502,6 +565,7 @@ function redo() {
 }
 
 function openPhoto() {
+  closePops();
   if (window.AndroidBridge) window.AndroidBridge.pickPhoto();
   else document.getElementById('fallbackFile').click();
 }
@@ -533,8 +597,7 @@ window.onPhotoPicked = function(dataUrl) {
 function runAiCutout() {
   if (!window.AndroidBridge) { alert('Offline AI works inside Android APK'); return; }
   document.getElementById('loader').classList.add('show');
-  const dataUrl = layers[activeIdx].canvas.toDataURL('image/png');
-  window.AndroidBridge.runAiCutout(dataUrl);
+  window.AndroidBridge.runAiCutout(layers[activeIdx].canvas.toDataURL('image/png'));
 }
 
 window.onAiCutoutDone = function(dataUrl) {
@@ -556,11 +619,11 @@ window.onAiCutoutError = function() {
 };
 
 function exportImage() {
+  closePops();
   render();
   const dataUrl = viewCanvas.toDataURL('image/png');
-  if (window.AndroidBridge) {
-    window.AndroidBridge.saveImage(dataUrl);
-  } else {
+  if (window.AndroidBridge) window.AndroidBridge.saveImage(dataUrl);
+  else {
     const a = document.createElement('a');
     a.href = dataUrl; a.download = 'PhotoCraft.png'; a.click();
   }
