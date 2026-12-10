@@ -32,7 +32,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.*
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.Segmentation
@@ -270,12 +272,12 @@ private fun renderFinalBitmap(base: Bitmap, overlays: List<TextOverlay>, canvasS
     val top = (canvasSize.height - base.height * scale) / 2f
     overlays.forEach { item ->
         val tf = when (item.fontStyle) {
-            AppFontStyle.BOLD -> Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            AppFontStyle.ITALIC -> Typeface.create(Typeface.SANS_SERIF, Typeface.ITALIC)
-            AppFontStyle.SERIF -> Typeface.SERIF
-            AppFontStyle.MONO -> Typeface.MONOSPACE
-            AppFontStyle.CURSIVE -> Typeface.create("cursive", Typeface.NORMAL)
-            else -> Typeface.SANS_SERIF
+            AppFontStyle.BOLD -> android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.BOLD)
+            AppFontStyle.ITALIC -> android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.ITALIC)
+            AppFontStyle.SERIF -> android.graphics.Typeface.SERIF
+            AppFontStyle.MONO -> android.graphics.Typeface.MONOSPACE
+            AppFontStyle.CURSIVE -> android.graphics.Typeface.create("cursive", android.graphics.Typeface.NORMAL)
+            else -> android.graphics.Typeface.SANS_SERIF
         }
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = item.color.toArgb(); alpha = (item.opacity * 255).roundToInt()
