@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>PhotoCraft Pro</title>
+<style>
+  :root {
+    --bg: #121418;
+    --panel: #1b1e24;
+    --panel2: #242830;
+    --accent: #38bdf8;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #2e3440;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; background: var(--panel); border-bottom: 1px solid var(--border);
+    gap: 6px;
+  }
+  .brand { font-weight: 700; font-size: 14px; color: var(--accent); letter-spacing: 0.4px; }
+  .btn-row { display: flex; gap: 6px; align-items: center; }
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  button.primary { background: var(--accent); color: #09111a; border-color: var(--accent); }
+  button.active { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: 0.4; }
+
+  .workspace { flex: 1; display: flex; overflow: hidden; position: relative; }
+  .left-rail {
+    width: 52px; background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; padding: 8px 4px; gap: 8px;
+  }
+  .tool-btn {
+    width: 42px; height: 42px; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 10px; padding: 2px;
+  }
+  .tool-btn span { font-size: 16px; line-height: 1; margin-bottom: 2px; }
+
+  .canvas-wrap {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #1e222b 0%, #101216 100%);
+    overflow: hidden; position: relative; touch-action: none;
+  }
+  .checkerboard {
+    position: relative; box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+    background-image:
+      linear-gradient(45deg, #2a2f3a 25%, transparent 25%),
+      linear-gradient(-45deg, #2a2f3a 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #2a2f3a 75%),
+      linear-gradient(-45deg, transparent 75%, #2a2f3a 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #1f232c;
+  }
+  canvas#viewCanvas { display: block; max-width: 100%; max-height: 100%; touch-action: none; }
+
+  .bottom-dock {
+    background: var(--panel); border-top: 1px solid var(--border);
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; max-height: 40vh;
+  }
+  .dock-tabs { display: flex; gap: 6px; justify-content: space-between; align-items: center; }
+  .controls-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .ctrl-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .ctrl-row label { min-width: 68px; color: var(--text); }
+  .ctrl-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .ctrl-row input[type="text"], select {
+    flex: 1; background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; font-size: 12px;
+  }
+  .colors { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; }
+  .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+  .swatch.active { border-color: var(--accent); transform: scale(1.1); }
+
+  .layer-item {
+    display: flex; align-items: center; gap: 6px; background: var(--panel2);
+    padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px;
+  }
+  .layer-item.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+  .layer-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .loader {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+    align-items: center; justify-content: center; flex-direction: column; z-index: 99; gap: 10px;
+  }
+  .loader.show { display: flex; }
+  .spinner {
+    width: 36px; height: 36px; border: 3px solid #334155; border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">PhotoCraft Pro</div>
+  <div class="btn-row">
+    <button onclick="openPhoto()">Open</button>
+    <button onclick="undo()" id="undoBtn">↩</button>
+    <button onclick="redo()" id="redoBtn">↪</button>
+    <button onclick="runAiCutout()">AI Cutout</button>
+    <button class="primary" onclick="exportImage()">Save</button>
+  </div>
+</div>
+
+<div class="workspace">
+  <div class="left-rail">
+    <button class="tool-btn active" id="tool-brush" onclick="setTool('brush')"><span>🖌️</span>Brush</button>
+    <button class="tool-btn" id="tool-eraser" onclick="setTool('eraser')"><span>🧽</span>Erase</button>
+    <button class="tool-btn" id="tool-move" onclick="setTool('move')"><span>✋</span>Move</button>
+    <button class="tool-btn" id="tool-text" onclick="setTool('text')"><span>🔤</span>Text</button>
+    <button class="tool-btn" id="tool-adjust" onclick="setTool('adjust')"><span>🎛️</span>Adjust</button>
+  </div>
+
+  <div class="canvas-wrap" id="canvasWrap">
+    <div class="checkerboard" id="board">
+      <canvas id="viewCanvas" width="900" height="900"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-dock">
+  <div class="dock-tabs">
+    <div class="btn-row">
+      <button class="active" id="tab-tool" onclick="setDock('tool')">Tool Options</button>
+      <button id="tab-layers" onclick="setDock('layers')">Layers (<span id="layerCount">1</span>)</button>
+    </div>
+    <button onclick="addLayer()">+ Layer</button>
+  </div>
+
+  <div class="controls-scroll" id="dockTool">
+    <div id="panel-brush">
+      <div class="colors" id="colorSwatches"></div>
+      <div class="ctrl-row" style="margin-top:6px;">
+        <label>Size: <span id="lblSize">14</span></label>
+        <input type="range" min="2" max="80" value="14" oninput="brushSize=+this.value; lblSize.textContent=this.value" />
+      </div>
+      <div class="ctrl-row">
+        <label>Opacity: <span id="lblAlpha">100</span>%</label>
+        <input type="range" min="10" max="100" value="100" oninput="brushAlpha=this.value/100; lblAlpha.textContent=this.value" />
+      </div>
+    </div>
+
+    <div id="panel-move" style="display:none;">
+      <div class="ctrl-row"><label>Drag</label><span>Drag anywhere on canvas to move active layer</span></div>
+      <div class="ctrl-row">
+        <label>Zoom View</label>
+        <input type="range" min="50" max="250" value="100" oninput="zoomLevel=this.value/100; applyZoom()" />
+        <button onclick="zoomLevel=1; applyZoom()">Reset</button>
+      </div>
+    </div>
+
+    <div id="panel-text" style="display:none;">
+      <div class="ctrl-row">
+        <input type="text" id="txtInput" value="PhotoCraft" placeholder="Enter text..." />
+        <button class="primary" onclick="stampText()">Add Text</button>
+      </div>
+      <div class="ctrl-row">
+        <label>Font</label>
+        <select id="txtFont">
+          <option value="sans-serif">Clean Sans</option>
+          <option value="serif">Classic Serif</option>
+          <option value="monospace">Monospace</option>
+          <option value="cursive">Script / Cursive</option>
+        </select>
+        <label style="min-width:45px;">Size</label>
+        <input type="range" id="txtSize" min="24" max="140" value="64" />
+      </div>
+      <div class="colors" id="textSwatches"></div>
+    </div>
+
+    <div id="panel-adjust" style="display:none;">
+      <div class="ctrl-row"><label>Brightness</label><input type="range" id="adjBright" min="50" max="160" value="100" oninput="render()" /></div>
+      <div class="ctrl-row"><label>Contrast</label><input type="range" id="adjContrast" min="50" max="180" value="100" oninput="render()" /></div>
+      <div class="ctrl-row"><label>Saturate</label><input type="range" id="adjSat" min="0" max="200" value="100" oninput="render()" /></div>
+      <div class="ctrl-row">
+        <button onclick="adjBright.value=100; adjContrast.value=115; adjSat.value=0; render()">B&amp;W Stencil</button>
+        <button onclick="adjBright.value=100; adjContrast.value=100; adjSat.value=100; render()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-scroll" id="dockLayers" style="display:none;">
+    <div id="layersList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    <div class="ctrl-row" style="margin-top:4px;">
+      <label>Opacity</label>
+      <input type="range" id="layerOpacity" min="0" max="100" value="100" oninput="updateActiveLayerProp('opacity', this.value/100)" />
+      <select id="layerBlend" onchange="updateActiveLayerProp('blend', this.value)" style="max-width:110px;">
+        <option value="source-over">Normal</option>
+        <option value="multiply">Multiply</option>
+        <option value="screen">Screen</option>
+        <option value="overlay">Overlay</option>
+        <option value="darken">Darken</option>
+        <option value="lighten">Lighten</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="loader" id="loader">
+  <div class="spinner"></div>
+  <div style="font-size:13px;">Running Offline AI Cutout...</div>
+</div>
+
+<input type="file" id="fallbackFile" accept="image/*" style="display:none;" onchange="handleFallbackFile(this)" />
+<script>
+const viewCanvas = document.getElementById('viewCanvas');
+const vctx = viewCanvas.getContext('2d');
+const board = document.getElementById('board');
+const palette = ['#ffffff', '#000000', '#38bdf8', '#facc15', '#ef4444', '#10b981', '#a855f7', '#fb7185'];
+
+let tool = 'brush';
+let brushColor = '#38bdf8';
+let textColor = '#ffffff';
+let brushSize = 14;
+let brushAlpha = 1;
+let zoomLevel = 1;
+
+let layers = [];
+let activeIdx = 0;
+let history = [];
+let redoStack = [];
+let isDrawing = false;
+let lastPt = null;
+
+function createLayer(name) {
+  const c = document.createElement('canvas');
+  c.width = viewCanvas.width;
+  c.height = viewCanvas.height;
+  return { name, canvas: c, ctx: c.getContext('2d'), visible: true, opacity: 1, blend: 'source-over', x: 0, y: 0 };
+}
+
+function init() {
+  layers = [createLayer('Layer 1')];
+  activeIdx = 0;
+  fitBoard();
+  buildSwatches();
+  saveHistory();
+  render();
+  renderLayersUI();
+}
+
+function fitBoard() {
+  const wrap = document.getElementById('canvasWrap');
+  const maxW = wrap.clientWidth - 20;
+  const maxH = wrap.clientHeight - 20;
+  const ratio = viewCanvas.width / viewCanvas.height;
+  let w = maxW, h = w / ratio;
+  if (h > maxH) { h = maxH; w = h * ratio; }
+  board.style.width = w + 'px';
+  board.style.height = h + 'px';
+  viewCanvas.style.width = '100%';
+  viewCanvas.style.height = '100%';
+}
+window.addEventListener('resize', fitBoard);
+
+function applyZoom() {
+  board.style.transform = `scale(${zoomLevel})`;
+}
+
+function buildSwatches() {
+  const bWrap = document.getElementById('colorSwatches');
+  const tWrap = document.getElementById('textSwatches');
+  palette.forEach(col => {
+    const s1 = document.createElement('div');
+    s1.className = 'swatch' + (col === brushColor ? ' active' : '');
+    s1.style.background = col;
+    s1.onclick = () => {
+      brushColor = col;
+      bWrap.querySelectorAll('.swatch').forEach(el => el.classList.remove('active'));
+      s1.classList.add('active');
+    };
+    bWrap.appendChild(s1);
+
+    const s2 = document.createElement('div');
+    s2.className = 'swatch' + (col === textColor ? ' active' : '');
+    s2.style.background = col;
+    s2.onclick = () => {
+      textColor = col;
+      tWrap.querySelectorAll('.swatch').forEach(el => el.classList.remove('active'));
+      s2.classList.add('active');
+    };
+    tWrap.appendChild(s2);
+  });
+}
+
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tool-' + t).classList.add('active');
+  setDock('tool');
+  ['brush', 'move', 'text', 'adjust'].forEach(p => {
+    document.getElementById('panel-' + p).style.display = (t === p || (t === 'eraser' && p === 'brush')) ? 'block' : 'none';
+  });
+}
+
+function setDock(mode) {
+  document.getElementById('dockTool').style.display = mode === 'tool' ? 'flex' : 'none';
+  document.getElementById('dockLayers').style.display = mode === 'layers' ? 'flex' : 'none';
+  document.getElementById('tab-tool').classList.toggle('active', mode === 'tool');
+  document.getElementById('tab-layers').classList.toggle('active', mode === 'layers');
+}
+
+function getPt(e) {
+  const r = viewCanvas.getBoundingClientRect();
+  const touch = e.touches ? e.touches[0] : e;
+  return {
+    x: (touch.clientX - r.left) * (viewCanvas.width / r.width),
+    y: (touch.clientY - r.top) * (viewCanvas.height / r.height)
+  };
+}
+
+viewCanvas.addEventListener('pointerdown', e => {
+  if (tool === 'text' || tool === 'adjust') return;
+  isDrawing = true;
+  lastPt = getPt(e);
+  if (tool === 'brush' || tool === 'eraser') drawStroke(lastPt, lastPt);
+});
+
+viewCanvas.addEventListener('pointermove', e => {
+  if (!isDrawing) return;
+  const pt = getPt(e);
+  const lay = layers[activeIdx];
+  if (tool === 'move') {
+    lay.x += pt.x - lastPt.x;
+    lay.y += pt.y - lastPt.y;
+    lastPt = pt;
+    render();
+  } else if (tool === 'brush' || tool === 'eraser') {
+    drawStroke(lastPt, pt);
+    lastPt = pt;
+  }
+});
+
+window.addEventListener('pointerup', () => {
+  if (isDrawing) {
+    isDrawing = false;
+    saveHistory();
+  }
+});
+
+function drawStroke(p1, p2) {
+  const lay = layers[activeIdx];
+  const ctx = lay.ctx;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = brushSize;
+  if (tool === 'eraser') {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.strokeStyle = 'rgba(0,0,0,1)';
+  } else {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = brushAlpha;
+    ctx.strokeStyle = brushColor;
+  }
+  ctx.beginPath();
+  ctx.moveTo(p1.x - lay.x, p1.y - lay.y);
+  ctx.lineTo(p2.x - lay.x, p2.y - lay.y);
+  ctx.stroke();
+  ctx.restore();
+  render();
+}
+
+function stampText() {
+  const txt = document.getElementById('txtInput').value.trim();
+  if (!txt) return;
+  const font = document.getElementById('txtFont').value;
+  const size = document.getElementById('txtSize').value;
+  const lay = createLayer('Text: ' + txt.slice(0, 10));
+  lay.ctx.save();
+  lay.ctx.font = `bold ${size}px ${font}`;
+  lay.ctx.fillStyle = textColor;
+  lay.ctx.textAlign = 'center';
+  lay.ctx.shadowColor = 'rgba(0,0,0,0.75)';
+  lay.ctx.shadowBlur = 10;
+  lay.ctx.fillText(txt, viewCanvas.width / 2, viewCanvas.height / 2);
+  lay.ctx.restore();
+  layers.push(lay);
+  activeIdx = layers.length - 1;
+  saveHistory();
+  render();
+  renderLayersUI();
+}
+
+function render() {
+  vctx.clearRect(0, 0, viewCanvas.width, viewCanvas.height);
+  const b = document.getElementById('adjBright').value;
+  const c = document.getElementById('adjContrast').value;
+  const s = document.getElementById('adjSat').value;
+  vctx.save();
+  vctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
+  layers.forEach(l => {
+    if (!l.visible) return;
+    vctx.save();
+    vctx.globalAlpha = l.opacity;
+    vctx.globalCompositeOperation = l.blend;
+    vctx.drawImage(l.canvas, l.x, l.y);
+    vctx.restore();
+  });
+  vctx.restore();
+}
+
+function addLayer() {
+  layers.push(createLayer('Layer ' + (layers.length + 1)));
+  activeIdx = layers.length - 1;
+  saveHistory();
+  renderLayersUI();
+}
+
+function updateActiveLayerProp(key, val) {
+  layers[activeIdx][key] = val;
+  render();
+}
+
+function renderLayersUI() {
+  document.getElementById('layerCount').textContent = layers.length;
+  const list = document.getElementById('layersList');
+  list.innerHTML = '';
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const l = layers[i];
+    const row = document.createElement('div');
+    row.className = 'layer-item' + (i === activeIdx ? ' active' : '');
+    row.innerHTML = `
+      <button onclick="event.stopPropagation(); layers[${i}].visible=!layers[${i}].visible; render(); renderLayersUI()">${l.visible ? '👁️' : '🚫'}</button>
+      <div class="layer-name">${l.name}</div>
+      <button onclick="event.stopPropagation(); moveLayer(${i}, 1)">▲</button>
+      <button onclick="event.stopPropagation(); moveLayer(${i}, -1)">▼</button>
+      <button onclick="event.stopPropagation(); delLayer(${i})" style="color:#f87171;">✕</button>
+    `;
+    row.onclick = () => {
+      activeIdx = i;
+      document.getElementById('layerOpacity').value = Math.round(l.opacity * 100);
+      document.getElementById('layerBlend').value = l.blend;
+      renderLayersUI();
+    };
+    list.appendChild(row);
+  }
+}
+
+function moveLayer(i, dir) {
+  const target = i + dir;
+  if (target < 0 || target >= layers.length) return;
+  [layers[i], layers[target]] = [layers[target], layers[i]];
+  activeIdx = target;
+  render();
+  renderLayersUI();
+}
+
+function delLayer(i) {
+  if (layers.length <= 1) return;
+  layers.splice(i, 1);
+  activeIdx = Math.max(0, activeIdx - 1);
+  render();
+  renderLayersUI();
+}
+
+function saveHistory() {
+  const snap = layers.map(l => ({
+    name: l.name, visible: l.visible, opacity: l.opacity, blend: l.blend, x: l.x, y: l.y,
+    data: l.canvas.toDataURL()
+  }));
+  history.push(snap);
+  if (history.length > 15) history.shift();
+  redoStack = [];
+}
+
+function restoreSnap(snap) {
+  let loaded = 0;
+  layers = snap.map(s => {
+    const l = createLayer(s.name);
+    l.visible = s.visible; l.opacity = s.opacity; l.blend = s.blend; l.x = s.x; l.y = s.y;
+    const img = new Image();
+    img.onload = () => { l.ctx.drawImage(img, 0, 0); if (++loaded === snap.length) { render(); renderLayersUI(); } };
+    img.src = s.data;
+    return l;
+  });
+  activeIdx = Math.min(activeIdx, layers.length - 1);
+}
+
+function undo() {
+  if (history.length <= 1) return;
+  redoStack.push(history.pop());
+  restoreSnap(history[history.length - 1]);
+}
+
+function redo() {
+  if (!redoStack.length) return;
+  const next = redoStack.pop();
+  history.push(next);
+  restoreSnap(next);
+}
+
+function openPhoto() {
+  if (window.AndroidBridge) window.AndroidBridge.pickPhoto();
+  else document.getElementById('fallbackFile').click();
+}
+
+function handleFallbackFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => window.onPhotoPicked(r.result);
+  r.readAsDataURL(file);
+}
+
+window.onPhotoPicked = function(dataUrl) {
+  const img = new Image();
+  img.onload = () => {
+    viewCanvas.width = img.width;
+    viewCanvas.height = img.height;
+    layers = [createLayer('Photo')];
+    layers[0].ctx.drawImage(img, 0, 0);
+    activeIdx = 0;
+    fitBoard();
+    saveHistory();
+    render();
+    renderLayersUI();
+  };
+  img.src = dataUrl;
+};
+
+function runAiCutout() {
+  if (!window.AndroidBridge) { alert('Offline AI works inside Android APK'); return; }
+  document.getElementById('loader').classList.add('show');
+  const dataUrl = layers[activeIdx].canvas.toDataURL('image/png');
+  window.AndroidBridge.runAiCutout(dataUrl);
+}
+
+window.onAiCutoutDone = function(dataUrl) {
+  document.getElementById('loader').classList.remove('show');
+  const img = new Image();
+  img.onload = () => {
+    const lay = layers[activeIdx];
+    lay.ctx.clearRect(0, 0, lay.canvas.width, lay.canvas.height);
+    lay.ctx.drawImage(img, 0, 0);
+    saveHistory();
+    render();
+  };
+  img.src = dataUrl;
+};
+
+window.onAiCutoutError = function() {
+  document.getElementById('loader').classList.remove('show');
+  alert('AI Cutout could not process this layer.');
+};
+
+function exportImage() {
+  render();
+  const dataUrl = viewCanvas.toDataURL('image/png');
+  if (window.AndroidBridge) {
+    window.AndroidBridge.saveImage(dataUrl);
+  } else {
+    const a = document.createElement('a');
+    a.href = dataUrl; a.download = 'PhotoCraft.png'; a.click();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
