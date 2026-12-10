@@ -110,7 +110,7 @@ fun PhotoCraftEditor() {
     var overlays by remember { mutableStateOf<List<TextOverlay>>(emptyList()) }
     var selectedId by remember { mutableStateOf<Int?>(null) }
     var nextId by remember { mutableIntStateOf(1) }
-    var activeTab by remember { mutableIntStateOf(0) } // 0=Text, 1=Font, 2=Color, 3=AI
+    var activeTab by remember { mutableIntStateOf(0) }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
 
     val selectedOverlay = overlays.find { it.id == selectedId }
@@ -138,7 +138,6 @@ fun PhotoCraftEditor() {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Top Studio Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -183,7 +182,6 @@ fun PhotoCraftEditor() {
             }
         }
 
-        // Canvas Preview Area
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -306,7 +304,6 @@ fun PhotoCraftEditor() {
             }
         }
 
-        // Bottom Editor Controls
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -436,4 +433,5 @@ fun PhotoCraftEditor() {
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
-                          
+                                selected = selectedOverlay.hasShadow,
+                                onClick = { updateSelected { it.copy(hasShadow =
