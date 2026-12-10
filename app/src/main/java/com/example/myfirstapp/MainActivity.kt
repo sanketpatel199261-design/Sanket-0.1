@@ -264,7 +264,7 @@ private fun loadScaledBitmap(context: Context, uri: Uri, maxDim: Int): Bitmap? =
 private fun renderFinalBitmap(base: Bitmap, overlays: List<TextOverlay>, canvasSize: IntSize, density: Float): Bitmap {
     val res = base.copy(Bitmap.Config.ARGB_8888, true)
     if (canvasSize.width <= 0 || canvasSize.height <= 0) return res
-    val canvas = Canvas(res)
+    val canvas = android.graphics.Canvas(res)
     val scale = minOf(canvasSize.width.toFloat() / base.width, canvasSize.height.toFloat() / base.height)
     val left = (canvasSize.width - base.width * scale) / 2f
     val top = (canvasSize.height - base.height * scale) / 2f
