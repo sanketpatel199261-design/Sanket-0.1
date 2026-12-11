@@ -4,7 +4,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
 import android.net.Uri
@@ -89,7 +88,8 @@ class MainActivity : ComponentActivity() {
             toast("Import error: ${e.message}")
         }
     }
-        private fun handleFontUri(uri: Uri) {
+
+    private fun handleFontUri(uri: Uri) {
         try {
             val dir = File(filesDir, "custom_fonts").apply { mkdirs() }
             val name = queryFileName(uri)
