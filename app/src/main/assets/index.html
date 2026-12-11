@@ -564,8 +564,8 @@ function applyUniversalOpacity(val){
   }
   syncSlidersToContext();
 }
-</script>
-<script>
+      </script>
+      <script>
 function saveHistory(){
   const snap = state.layers.map(l => {
     const copy = { ...l };
@@ -884,7 +884,9 @@ function setupRulerDrag(el, axis){
 }
 setupRulerDrag(rulerTop, 'h');
 setupRulerDrag(rulerLeft, 'v');
-  /* Procreate-style Cut Actions */
+        /* Procreate-style Cut Actions */
+window.onerror = (msg) => { toast('Err: ' + msg); };
+
 function extractSelection(cutFromSource){
   const l = getActiveLayer();
   if(!state.sel.active || !state.sel.path || !l){ toast('Draw a selection first'); return; }
@@ -923,6 +925,10 @@ document.getElementById('btnClearSel').onclick = () => {
   lctx.save(); lctx.globalCompositeOperation = 'destination-out';
   lctx.beginPath(); traceSelPath(lctx, state.sel.path); lctx.fill(); lctx.restore();
   state.sel.path = null; state.sel.active = false; renderAll();
+};
+document.getElementById('btnInvertSel').onclick = () => {
+  if(!state.sel.active){ toast('Draw a selection first'); return; }
+  toast('Selection ready — tap Cut Layer or Erase');
 };
 document.getElementById('btnDeselect').onclick = () => { state.sel.path = null; state.sel.active = false; drawOverlay(); };
 
