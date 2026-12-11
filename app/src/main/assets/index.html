@@ -1,641 +1,1191 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>PhotoCraft Pro A4</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PhotoCraft Pro</title>
 <style>
-  :root {
-    --bg: #0e0f12; --glass: rgba(24, 26, 33, 0.94); --surface: #222630;
-    --surface2: #2d323f; --accent: #38bdf8; --text: #f8fafc; --muted: #94a3b8;
-    --border: rgba(255,255,255,0.12);
-  }
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  html, body { margin:0; padding:0; width:100%; height:100%; background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; overflow:hidden; }
+:root{
+  --bg:#0e1015;--panel:#181b23;--panel2:#222633;--border:rgba(255,255,255,0.12);
+  --accent:#2ea8ff;--danger:#ff4d5e;--text:#f2f5fa;--muted:#8d96a8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+#app{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;}
 
-  .studio { position:relative; width:100%; height:100%; overflow:hidden; touch-action:none; background:#14161b; }
-  .ruler-corner {
-    position:absolute; top:0; left:0; width:24px; height:24px; background:#222630;
-    border-right:1px solid var(--border); border-bottom:1px solid var(--border); z-index:22;
-    font-size:9px; font-weight:700; color:var(--accent); display:flex; align-items:center; justify-content:center; cursor:pointer;
-  }
-  canvas#rulerTop { position:absolute; top:0; left:24px; height:24px; z-index:21; background:#1a1c23; border-bottom:1px solid var(--border); touch-action:none; cursor:ns-resize; }
-  canvas#rulerLeft { position:absolute; top:24px; left:0; width:24px; z-index:21; background:#1a1c23; border-right:1px solid var(--border); touch-action:none; cursor:ew-resize; }
+/* Top Bar */
+.topbar{
+  height:52px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(20,23,31,0.96);border-bottom:1px solid var(--border);z-index:40;flex-shrink:0;
+}
+.pill-group{
+  display:flex;align-items:center;gap:4px;background:var(--panel2);padding:4px;
+  border-radius:14px;border:1px solid var(--border);
+}
+.btn{
+  height:34px;min-width:34px;padding:0 10px;border:none;border-radius:10px;background:transparent;
+  color:var(--text);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+}
+.btn:active{transform:scale(0.95);}
+.btn.active{background:rgba(46,168,255,0.22);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(46,168,255,0.45);}
+.btn.primary{background:var(--accent);color:#06121d;}
+.btn.danger{color:var(--danger);}
+.color-dot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,0.5);cursor:pointer;}
+.color-input{position:absolute;opacity:0;width:0;height:0;pointer-events:none;}
 
-  .sheet-stage { position:absolute; top:24px; left:24px; right:0; bottom:0; overflow:hidden; touch-action:none; }
-  .a4-paper { position:absolute; top:0; left:0; transform-origin: 0 0; background:#ffffff; box-shadow: 0 12px 45px rgba(0,0,0,0.75); }
-  canvas#viewCanvas, canvas#overlayCanvas { position:absolute; top:0; left:0; width:100%; height:100%; touch-action:none; }
-  canvas#overlayCanvas { pointer-events:none; }
+/* Workspace + Rulers */
+.workspace{position:relative;flex:1;overflow:hidden;background:#0a0c10;touch-action:none;}
+.ruler-corner{
+  position:absolute;top:0;left:0;width:24px;height:24px;z-index:35;background:#151821;
+  border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--accent);cursor:pointer;
+}
+#rulerTop{position:absolute;top:0;left:24px;right:0;height:24px;z-index:30;background:#151821;border-bottom:1px solid var(--border);touch-action:none;}
+#rulerLeft{position:absolute;top:24px;left:0;bottom:0;width:24px;z-index:30;background:#151821;border-right:1px solid var(--border);touch-action:none;}
 
-  .top-bar {
-    position:absolute; top:30px; left:28px; right:6px; display:flex; justify-content:space-between;
-    align-items:center; pointer-events:none; z-index:25; gap:4px;
-  }
-  .pill {
-    display:flex; align-items:center; gap:2px; background:var(--glass);
-    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-    border:1px solid var(--border); border-radius:12px; padding:3px; pointer-events:auto;
-    box-shadow:0 6px 20px rgba(0,0,0,0.45);
-  }
-  .icon-btn {
-    width:32px; height:32px; border-radius:8px; border:none; background:transparent;
-    color:var(--text); font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; cursor:pointer;
-  }
-  .icon-btn.active { background:rgba(56,189,248,0.25); color:var(--accent); }
-  .icon-btn.txt-btn { width:auto; padding:0 9px; font-size:11px; }
-  .icon-btn.primary { background:var(--accent); color:#09111a; }
-  .color-disc { width:24px; height:24px; border-radius:50%; margin:0 3px; border:2px solid #fff; cursor:pointer; flex-shrink:0; }
+/* Stage & A4 Sheet */
+#stage{position:absolute;top:24px;left:24px;right:0;bottom:0;overflow:hidden;touch-action:none;}
+#a4Paper{
+  position:absolute;top:0;left:0;width:1240px;height:1754px;transform-origin:0 0;
+  background:#fff;box-shadow:0 16px 48px rgba(0,0,0,0.65);
+}
+#mainCanvas,#overlayCanvas{position:absolute;top:0;left:0;width:1240px;height:1754px;}
+#overlayCanvas{pointer-events:none;}
 
-  .left-bar { position:absolute; left:28px; top:56%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; z-index:25; }
-  .v-cap { background:var(--glass); border:1px solid var(--border); border-radius:14px; padding:8px 5px; display:flex; flex-direction:column; align-items:center; gap:7px; }
-  .v-lbl { font-size:9px; color:var(--muted); font-weight:700; }
-  input[type="range"].vert { writing-mode:bt-lr; -webkit-appearance:slider-vertical; width:20px; height:80px; accent-color:var(--accent); margin:0; }
+/* Left Universal Sliders + Undo/Redo */
+.side-controls{
+  position:absolute;left:32px;top:50%;transform:translateY(-50%);z-index:32;
+  display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto;
+}
+.slider-card{
+  background:rgba(24,27,35,0.92);backdrop-filter:blur(10px);border:1px solid var(--border);
+  border-radius:18px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.45);
+}
+.slider-block{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.slider-tag{font-size:10px;font-weight:700;color:var(--accent);background:rgba(46,168,255,0.12);padding:2px 6px;border-radius:8px;min-width:42px;text-align:center;}
+.slider-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;}
+.step-btn{
+  width:28px;height:22px;border-radius:7px;border:1px solid var(--border);background:var(--panel2);
+  color:var(--text);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.step-btn:active{background:var(--accent);color:#000;}
+.v-slider-wrap{height:94px;width:28px;display:flex;align-items:center;justify-content:center;}
+.v-slider{
+  -webkit-appearance:none;appearance:none;width:90px;height:8px;border-radius:99px;
+  background:#32384a;outline:none;transform:rotate(-90deg);
+}
+.v-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);
+  border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.5);
+}
+.undo-card{
+  background:rgba(24,27,35,0.92);border:1px solid var(--border);border-radius:14px;
+  padding:4px;display:flex;flex-direction:column;gap:4px;
+}
 
-  .popover {
-    position:fixed; top:72px; left:50%; transform:translateX(-50%);
-    width:min(330px, 92vw); max-height:72vh; overflow-y:auto;
-    background:var(--glass); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
-    border:1px solid var(--border); border-radius:16px; padding:13px;
-    box-shadow:0 18px 50px rgba(0,0,0,0.78); z-index:40; display:none; flex-direction:column; gap:10px;
-  }
-  .popover.show { display:flex; }
-  .pop-head { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; border-bottom:1px solid var(--border); padding-bottom:7px; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
-  .pro-btn { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 10px; font-size:12px; font-weight:600; cursor:pointer; text-align:center; }
-  .pro-btn.active { border-color:var(--accent); background:rgba(56,189,248,0.2); color:var(--accent); }
-  .pro-btn.primary { background:var(--accent); color:#09111a; border-color:var(--accent); }
-  .row { display:flex; align-items:center; gap:8px; font-size:12px; }
-  .row input[type="range"] { flex:1; accent-color:var(--accent); }
-  .row input[type="text"], .row select { flex:1; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 9px; font-size:12px; }
-  .swatches { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; }
-  .swatch { width:100%; aspect-ratio:1; border-radius:50%; border:2px solid var(--border); cursor:pointer; }
-  .swatch.active { border-color:#fff; transform:scale(1.1); }
-  .font-preview { background:#111318; border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; min-height:56px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-  .layer-card { display:flex; align-items:center; gap:5px; background:var(--surface); padding:6px 8px; border-radius:9px; border:1px solid var(--border); font-size:11px; }
-  .layer-card.active { border-color:var(--accent); background:rgba(56,189,248,0.14); }
-  .layer-name { flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .mini { background:var(--surface2); color:var(--text); border:none; border-radius:6px; padding:4px 7px; font-size:11px; cursor:pointer; }
-  .loader { position:fixed; inset:0; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; flex-direction:column; z-index:99; gap:10px; }
-  .loader.show { display:flex; }
-  .spinner { width:34px; height:34px; border:3px solid #334155; border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
-  @keyframes spin { to { transform:rotate(360deg); } }
+/* Floating Popovers (Always inside screen) */
+.popover{
+  position:fixed;top:60px;left:50%;transform:translateX(-50%);width:min(94vw,380px);max-height:74vh;
+  overflow-y:auto;background:rgba(24,27,35,0.98);backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:18px;padding:12px;z-index:60;
+  box-shadow:0 18px 50px rgba(0,0,0,0.7);display:none;
+}
+.popover.open{display:block;}
+.pop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.pop-title{font-size:14px;font-weight:700;}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.tool-tile{
+  background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:10px 8px;
+  color:var(--text);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
+}
+.tool-tile.active{border-color:var(--accent);background:rgba(46,168,255,0.18);color:var(--accent);}
+.row-ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:12px;}
+.row-ctrl input[type="range"]{flex:1;accent-color:var(--accent);}
+.field{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:#10131a;color:var(--text);font-size:13px;outline:none;}
+
+/* Font Preview & List */
+.font-preview-box{
+  background:#fff;color:#111;border-radius:12px;padding:12px;text-align:center;min-height:56px;
+  display:flex;align-items:center;justify-content:center;font-size:22px;margin:8px 0;overflow:hidden;
+}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+.chip{
+  padding:6px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);
+  font-size:11px;color:var(--text);cursor:pointer;
+}
+.chip.active{background:var(--accent);color:#000;font-weight:700;border-color:var(--accent);}
+
+/* Layers */
+.layer-item{
+  display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:var(--panel2);
+  border:1px solid transparent;margin-bottom:6px;cursor:pointer;
+}
+.layer-item.active{border-color:var(--accent);background:rgba(46,168,255,0.14);}
+.layer-thumb{width:34px;height:46px;border-radius:6px;background:#fff;border:1px solid var(--border);object-fit:contain;flex-shrink:0;}
+.layer-info{flex:1;min-width:0;}
+.layer-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.layer-sub{font-size:10px;color:var(--muted);}
+
+/* Procreate-style Cut Action Bar */
+.cut-bar{
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:55;
+  background:rgba(24,27,35,0.96);border:1px solid var(--border);border-radius:18px;
+  padding:6px 8px;display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;
+  max-width:95vw;box-shadow:0 12px 36px rgba(0,0,0,0.65);
+}
+.cut-bar.open{display:flex;}
+
+/* Long-press Context Menu */
+.ctx-menu{
+  position:fixed;z-index:80;min-width:176px;background:rgba(26,30,40,0.98);
+  border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:6px;
+  box-shadow:0 16px 42px rgba(0,0,0,0.75);display:none;flex-direction:column;gap:2px;
+}
+.ctx-menu.open{display:flex;}
+.ctx-btn{
+  border:none;background:transparent;color:var(--text);text-align:left;padding:9px 12px;
+  border-radius:9px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;
+}
+.ctx-btn:active{background:rgba(255,255,255,0.1);}
+.ctx-btn.danger{color:var(--danger);}
+.toast{
+  position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#111622;color:#fff;
+  border:1px solid var(--accent);padding:7px 14px;border-radius:99px;font-size:12px;font-weight:600;
+  z-index:90;display:none;
+}
 </style>
 </head>
 <body>
-<div class="studio">
-  <div class="ruler-corner" id="rulerUnitBtn" onclick="cycleUnit()">cm</div>
-  <canvas id="rulerTop"></canvas>
-  <canvas id="rulerLeft"></canvas>
-  <div class="sheet-stage" id="stage">
-    <div class="a4-paper" id="paper">
-      <canvas id="viewCanvas" width="1240" height="1754"></canvas>
-      <canvas id="overlayCanvas" width="1240" height="1754"></canvas>
+<div id="app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="pill-group">
+      <button class="btn" id="btnImport" title="Import Photo">📁</button>
+      <button class="btn" id="btnPrint" title="Print A4">🖨️</button>
+      <button class="btn primary" id="btnSave">Save</button>
+    </div>
+    <div class="pill-group">
+      <button class="btn" id="btnTools">🛠️ Tools</button>
+      <button class="btn" id="btnText">Aa</button>
+      <button class="btn" id="btnLayers">📑</button>
+      <label class="color-dot" id="colorDot" style="background:#111111;">
+        <input type="color" id="colorPicker" class="color-input" value="#111111">
+      </label>
     </div>
   </div>
 
-  <div class="top-bar">
-    <div class="pill">
-      <button class="icon-btn" onclick="openPhoto()" title="Open">📁</button>
-      <button class="icon-btn" onclick="printA4()" title="Print A4">🖨️</button>
-      <button class="icon-btn txt-btn primary" onclick="exportImage()">Save</button>
-    </div>
-    <div class="pill">
-      <button class="icon-btn txt-btn active" id="btn-tools" onclick="togglePop('pop-tools')">🛠️ Tools</button>
-      <button class="icon-btn" id="btn-text" onclick="togglePop('pop-text')">Aa</button>
-      <button class="icon-btn" id="btn-layers" onclick="togglePop('pop-layers')">📑</button>
-      <div class="color-disc" id="colorDisc" onclick="togglePop('pop-color')"></div>
-    </div>
-  </div>
+  <!-- Main Workspace -->
+  <div class="workspace" id="workspace">
+    <div class="ruler-corner" id="rulerUnitBtn" title="Switch Unit">cm</div>
+    <canvas id="rulerTop"></canvas>
+    <canvas id="rulerLeft"></canvas>
 
-  <div class="left-bar">
-    <div class="v-cap">
-      <div class="v-lbl" id="lblSize">14px</div>
-      <input type="range" class="vert" min="2" max="120" value="14" oninput="brushSize=+this.value; lblSize.textContent=this.value+'px'" />
-      <div class="v-lbl" id="lblAlpha">100%</div>
-      <input type="range" class="vert" min="10" max="100" value="100" oninput="brushAlpha=this.value/100; lblAlpha.textContent=this.value+'%'" />
-    </div>
-    <div class="pill" style="flex-direction:column;">
-      <button class="icon-btn" onclick="undo()">↩</button>
-      <button class="icon-btn" onclick="redo()">↪</button>
-    </div>
-  </div>
-
-  <div class="popover" id="pop-tools">
-    <div class="pop-head"><span>Procreate Studio Tools</span><button class="mini" onclick="closePops()">✕</button></div>
-    <div class="grid2">
-      <button class="pro-btn active" id="m-brush" onclick="openSubTool('brush','pop-brush')">🖌️ Brush Studio</button>
-      <button class="pro-btn" id="m-eraser" onclick="openSubTool('eraser','pop-eraser')">🧽 Eraser Studio</button>
-      <button class="pro-btn" id="m-select" onclick="openSubTool('select','pop-select')">✂️ Lasso / Cut</button>
-      <button class="pro-btn" id="m-move" onclick="openSubTool('move',null)">✋ Transform Box</button>
-      <button class="pro-btn" onclick="togglePop('pop-adjust')">✨ AI &amp; Adjust</button>
-      <button class="pro-btn" onclick="resetView(); closePops()">🔄 Reset A4 View</button>
-    </div>
-    <div class="row" style="justify-content:space-between; padding-top:4px; border-top:1px solid var(--border);">
-      <span>Ruler:</span>
-      <div style="display:flex; gap:4px;">
-        <button class="mini" onclick="setUnit('cm')">cm</button>
-        <button class="mini" onclick="setUnit('in')">inch</button>
-        <button class="mini" onclick="setUnit('mm')">mm</button>
-        <button class="mini" onclick="guides=[]; drawOverlay(); closePops()" style="color:#f87171;">Clear Guides</button>
+    <div id="stage">
+      <div id="a4Paper">
+        <canvas id="mainCanvas" width="1240" height="1754"></canvas>
+        <canvas id="overlayCanvas" width="1240" height="1754"></canvas>
       </div>
     </div>
-  </div>
 
-  <div class="popover" id="pop-layer-menu">
-    <div class="pop-head"><span>Layer Actions</span><button class="mini" onclick="closePops()">✕</button></div>
-    <div class="grid2">
-      <button class="pro-btn primary" onclick="duplicateActiveLayer(); closePops()">📑 Duplicate</button>
-      <button class="pro-btn" onclick="copyActiveLayer(); closePops()">📋 Copy Layer</button>
-      <button class="pro-btn" onclick="cutActiveLayer(); closePops()">✂️ Cut Layer</button>
-      <button class="pro-btn" onclick="resetActiveTransform(); closePops()">↺ Reset Size</button>
-    </div>
-    <button class="pro-btn" style="color:#f87171;" onclick="delLayer(activeIdx); closePops()">🗑️ Delete Layer</button>
-  </div>
-
-  <div class="popover" id="pop-brush">
-    <div class="pop-head"><span>Brush Studio</span><button class="mini" onclick="togglePop('pop-tools')">← Back</button></div>
-    <div class="grid2" id="brushList">
-      <button class="pro-btn active" onclick="setBrush('pen',this)">Monoline Pen</button>
-      <button class="pro-btn" onclick="setBrush('ink',this)">Tapered Ink</button>
-      <button class="pro-btn" onclick="setBrush('airbrush',this)">Soft Airbrush</button>
-      <button class="pro-btn" onclick="setBrush('stipple',this)">Stipple Dots</button>
-      <button class="pro-btn" onclick="setBrush('neon',this)">Neon Glow</button>
-      <button class="pro-btn" onclick="importBrushTip()">+ Import Brush</button>
-    </div>
-    <div class="row"><span>Softness</span><input type="range" id="brushSoft" min="0" max="40" value="0" /></div>
-    <div class="row"><span>Spacing</span><input type="range" id="brushSpace" min="1" max="30" value="2" /></div>
-  </div>
-
-  <div class="popover" id="pop-eraser">
-    <div class="pop-head"><span>Eraser Studio</span><button class="mini" onclick="togglePop('pop-tools')">← Back</button></div>
-    <div class="grid2">
-      <button class="pro-btn active" onclick="setEraser('hard',this)">Hard Round</button>
-      <button class="pro-btn" onclick="setEraser('soft',this)">Soft Airbrush</button>
-      <button class="pro-btn" onclick="setEraser('chisel',this)">Flat Chisel</button>
-      <button class="pro-btn" onclick="setEraser('stipple',this)">Grain Eraser</button>
-    </div>
-    <div class="row"><span>Softness</span><input type="range" id="eraserSoft" min="0" max="45" value="8" /></div>
-  </div>
-
-  <div class="popover" id="pop-select">
-    <div class="pop-head"><span>Selection &amp; Cut</span><button class="mini" onclick="togglePop('pop-tools')">← Back</button></div>
-    <div class="grid2">
-      <button class="pro-btn active" id="sel-lasso" onclick="selMode='lasso'; selBox=null; drawOverlay()">Freehand Lasso</button>
-      <button class="pro-btn" id="sel-rect" onclick="selMode='rect'; selPts=[]; drawOverlay()">Rectangle</button>
-    </div>
-    <div class="grid2">
-      <button class="pro-btn primary" onclick="cutSelection(true)">Cut to New Layer</button>
-      <button class="pro-btn" onclick="cutSelection(false)">Copy to Layer</button>
-    </div>
-    <div class="grid2">
-      <button class="pro-btn" onclick="eraseSelection()">Erase Inside</button>
-      <button class="pro-btn" onclick="clearSelection()">Clear Selection</button>
-    </div>
-  </div>
-
-  <div class="popover" id="pop-color">
-    <div class="pop-head"><span>Color Picker</span><button class="mini" onclick="closePops()">✕</button></div>
-    <div class="row"><span>Custom</span><input type="color" id="nativeColor" value="#111111" oninput="pickColor(this.value)" style="flex:1;height:30px;border:none;background:none;" /></div>
-    <div class="swatches" id="colorSwatches"></div>
-  </div>
-
-  <div class="popover" id="pop-layers">
-    <div class="pop-head"><span>Layers (A4)</span><button class="pro-btn primary" style="padding:4px 9px;" onclick="addLayer()">+ New</button></div>
-    <div id="layersList" style="display:flex;flex-direction:column;gap:5px;"></div>
-    <div class="row"><span>Opacity</span><input type="range" id="layerOpacity" min="0" max="100" value="100" oninput="updateLayerProp('opacity',this.value/100)" /></div>
-    <div class="row"><span>Blend</span>
-      <select id="layerBlend" onchange="updateLayerProp('blend',this.value)">
-        <option value="source-over">Normal</option><option value="multiply">Multiply</option>
-        <option value="screen">Screen</option><option value="overlay">Overlay</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="popover" id="pop-text">
-    <div class="pop-head"><span>Fonts &amp; Preview</span><button class="mini" onclick="closePops()">✕</button></div>
-    <div class="font-preview" id="fontPreview">PhotoCraft</div>
-    <div class="row"><input type="text" id="txtInput" value="PhotoCraft" oninput="updateFontPreview()" /></div>
-    <div class="row">
-      <select id="txtFont" onchange="updateFontPreview()">
-        <option value="sans-serif">Clean Sans</option><option value="serif">Classic Serif</option>
-        <option value="monospace">Monospace</option><option value="cursive">Script / Cursive</option>
-      </select>
-      <button class="pro-btn" onclick="importFont()">+ Font / ZIP</button>
-    </div>
-    <div class="row"><span>Size</span><input type="range" id="txtSize" min="30" max="220" value="90" oninput="updateFontPreview()" /></div>
-    <div class="grid2">
-      <button class="pro-btn" id="fBold" onclick="this.classList.toggle('active'); updateFontPreview()">Bold</button>
-      <button class="pro-btn" id="fItalic" onclick="this.classList.toggle('active'); updateFontPreview()">Italic</button>
-      <button class="pro-btn" id="fOutline" onclick="this.classList.toggle('active'); updateFontPreview()">Outline</button>
-      <button class="pro-btn" id="fShadow" onclick="this.classList.toggle('active'); updateFontPreview()">Shadow</button>
-    </div>
-    <button class="pro-btn primary" onclick="stampText(); closePops()">Add to A4 Sheet</button>
-  </div>
-
-  <div class="popover" id="pop-adjust">
-    <div class="pop-head"><span>AI &amp; A4 Adjustments</span><button class="mini" onclick="togglePop('pop-tools')">← Back</button></div>
-    <button class="pro-btn primary" onclick="closePops(); runAiCutout()">✨ Offline AI BG Cutout</button>
-    <div class="row"><span>Bright</span><input type="range" id="adjBright" min="50" max="160" value="100" oninput="render()" /></div>
-    <div class="row"><span>Contrast</span><input type="range" id="adjContrast" min="50" max="180" value="100" oninput="render()" /></div>
-    <div class="row"><span>Saturate</span><input type="range" id="adjSat" min="0" max="200" value="100" oninput="render()" /></div>
-    <div class="grid2">
-      <button class="pro-btn" onclick="adjBright.value=100;adjContrast.value=135;adjSat.value=0;render()">B&amp;W Stencil</button>
-      <button class="pro-btn" onclick="adjBright.value=100;adjContrast.value=100;adjSat.value=100;render()">Reset</button>
+    <!-- Left Universal Sliders -->
+    <div class="side-controls">
+      <div class="slider-card">
+        <div class="slider-block">
+          <div class="slider-label" id="sizeLabel">Size</div>
+          <div class="slider-tag" id="sizeVal">24px</div>
+          <button class="step-btn" id="sizePlus">+</button>
+          <div class="v-slider-wrap">
+            <input type="range" class="v-slider" id="universalSize" min="1" max="200" value="24">
+          </div>
+          <button class="step-btn" id="sizeMinus">−</button>
+        </div>
+        <div class="slider-block">
+          <div class="slider-label">Opacity</div>
+          <div class="slider-tag" id="opacityVal">100%</div>
+          <div class="v-slider-wrap">
+            <input type="range" class="v-slider" id="universalOpacity" min="5" max="100" value="100">
+          </div>
+        </div>
+      </div>
+      <div class="undo-card">
+        <button class="btn" id="btnUndo" title="Undo">↩️</button>
+        <button class="btn" id="btnRedo" title="Redo">↪️</button>
+      </div>
     </div>
   </div>
 </div>
 
-<div class="loader" id="loader"><div class="spinner"></div><div style="font-size:12px;">Running Offline AI...</div></div>
+<!-- Tools Popover -->
+<div class="popover" id="popTools">
+  <div class="pop-head">
+    <span class="pop-title">Studio Tools</span>
+    <button class="btn" onclick="closePopovers()">✕</button>
+  </div>
+  <div class="grid-3">
+    <button class="tool-tile active" data-tool="brush"><span>🖌️</span>Brush</button>
+    <button class="tool-tile" data-tool="eraser"><span>🧽</span>Eraser</button>
+    <button class="tool-tile" data-tool="transform"><span>✋</span>Transform</button>
+    <button class="tool-tile" data-tool="cut"><span>✂️</span>Cut / Select</button>
+    <button class="tool-tile" data-tool="hand"><span>🖐️</span>Pan / Zoom</button>
+    <button class="tool-tile" id="btnResetView"><span>🎯</span>Fit A4</button>
+  </div>
+  <div class="grid-2" style="margin-top:8px;">
+    <button class="btn" style="background:var(--panel2);" id="btnOpenBrushStudio">⚙️ Brush Studio</button>
+    <button class="btn" style="background:var(--panel2);" id="btnOpenEraserStudio">⚙️ Eraser Studio</button>
+    <button class="btn" style="background:var(--panel2);" id="btnBgCutout">✨ AI BG Cutout</button>
+    <button class="btn" style="background:var(--panel2);" id="btnClearGuides">📏 Clear Guides</button>
+  </div>
+</div>
+
+<!-- Brush Studio Popover -->
+<div class="popover" id="popBrush">
+  <div class="pop-head">
+    <span class="pop-title">Brush Studio</span>
+    <button class="btn" onclick="closePopovers()">✕</button>
+  </div>
+  <div class="grid-2" id="brushTypes">
+    <button class="tool-tile active" data-brush="monoline">Monoline Pen</button>
+    <button class="tool-tile" data-brush="ink">Tapered Ink</button>
+    <button class="tool-tile" data-brush="airbrush">Soft Airbrush</button>
+    <button class="tool-tile" data-brush="stipple">Stipple Dots</button>
+    <button class="tool-tile" data-brush="neon">Neon Glow</button>
+    <button class="tool-tile" id="btnImportBrushTip">➕ Import PNG Tip</button>
+  </div>
+  <div class="row-ctrl"><span>Softness</span><input type="range" id="brushSoftness" min="0" max="100" value="15"><span id="brushSoftVal">15%</span></div>
+  <div class="row-ctrl"><span>Spacing</span><input type="range" id="brushSpacing" min="2" max="60" value="8"><span id="brushSpaceVal">8%</span></div>
+</div>
+
+<!-- Eraser Studio Popover -->
+<div class="popover" id="popEraser">
+  <div class="pop-head">
+    <span class="pop-title">Eraser Studio</span>
+    <button class="btn" onclick="closePopovers()">✕</button>
+  </div>
+  <div class="grid-2" id="eraserTypes">
+    <button class="tool-tile active" data-eraser="hard">Hard Round</button>
+    <button class="tool-tile" data-eraser="soft">Soft Airbrush</button>
+    <button class="tool-tile" data-eraser="chisel">Flat Chisel</button>
+    <button class="tool-tile" data-eraser="grain">Grain Eraser</button>
+  </div>
+  <div class="row-ctrl"><span>Softness</span><input type="range" id="eraserSoftness" min="0" max="100" value="25"><span id="eraserSoftVal">25%</span></div>
+</div>
+
+<!-- Font / Text Studio Popover -->
+<div class="popover" id="popText">
+  <div class="pop-head">
+    <span class="pop-title" id="textModalTitle">Add Text & Fonts</span>
+    <button class="btn" onclick="closePopovers()">✕</button>
+  </div>
+  <input type="text" class="field" id="textInput" placeholder="Type your text here..." value="PhotoCraft">
+  <div class="font-preview-box" id="fontPreview">PhotoCraft</div>
+  <div class="chip-row" id="fontList"></div>
+  <div class="chip-row">
+    <button class="chip" id="togBold">Bold</button>
+    <button class="chip" id="togItalic">Italic</button>
+    <button class="chip" id="togOutline">Outline</button>
+    <button class="chip" id="togShadow">Shadow</button>
+    <button class="chip" id="btnImportFont">➕ Import Font / ZIP</button>
+  </div>
+  <div class="row-ctrl"><span>Font Size</span><input type="range" id="textSizeSlider" min="16" max="300" value="90"><span id="textSizeVal">90px</span></div>
+  <button class="btn primary" style="width:100%;height:38px;" id="btnApplyText">Add Text to A4</button>
+</div>
+
+<!-- Layers Popover -->
+<div class="popover" id="popLayers">
+  <div class="pop-head">
+    <span class="pop-title">Layers (Long-press for Options)</span>
+    <div style="display:flex;gap:4px;">
+      <button class="btn primary" id="btnAddLayer">+ Layer</button>
+      <button class="btn" onclick="closePopovers()">✕</button>
+    </div>
+  </div>
+  <div id="layersList"></div>
+</div>
+
+<!-- Procreate-style Cut Bar -->
+<div class="cut-bar" id="cutBar">
+  <button class="chip active" data-sel="lasso">Lasso</button>
+  <button class="chip" data-sel="rect">Rect</button>
+  <button class="chip" data-sel="ellipse">Ellipse</button>
+  <button class="btn primary" id="btnCutToLayer">Cut Layer</button>
+  <button class="btn" style="background:var(--panel2);" id="btnCopyToLayer">Copy Layer</button>
+  <button class="btn danger" style="background:var(--panel2);" id="btnClearSel">Erase</button>
+  <button class="btn" style="background:var(--panel2);" id="btnInvertSel">Invert</button>
+  <button class="btn" id="btnDeselect">✕</button>
+</div>
+
+<!-- Long-Press Context Menu -->
+<div class="ctx-menu" id="ctxMenu">
+  <button class="ctx-btn" id="ctxEditText">✏️ Edit Text</button>
+  <button class="ctx-btn" id="ctxTransform">✋ Transform / Resize</button>
+  <button class="ctx-btn" id="ctxDuplicate">📑 Duplicate</button>
+  <button class="ctx-btn" id="ctxCopy">📋 Copy</button>
+  <button class="ctx-btn" id="ctxCut">✂️ Cut</button>
+  <button class="ctx-btn" id="ctxClear">🧹 Clear Content</button>
+  <button class="ctx-btn danger" id="ctxDelete">🗑️ Delete Layer</button>
+</div>
+<div class="toast" id="toast"></div>
 <script>
-const A4_W = 1240, A4_H = 1754;
-const PX_PER_CM = A4_W / 21.0, PX_PER_IN = A4_W / 8.2677, PX_PER_MM = A4_W / 210.0;
+const A4_W = 1240, A4_H = 1754, DPI = 150;
+const mainCanvas = document.getElementById('mainCanvas');
+const mainCtx = mainCanvas.getContext('2d');
+const overlayCanvas = document.getElementById('overlayCanvas');
+const overlayCtx = overlayCanvas.getContext('2d');
+const a4Paper = document.getElementById('a4Paper');
+const stage = document.getElementById('stage');
+const rulerTop = document.getElementById('rulerTop');
+const rulerLeft = document.getElementById('rulerLeft');
 
-const viewCanvas = document.getElementById('viewCanvas'), vctx = viewCanvas.getContext('2d');
-const ovCanvas = document.getElementById('overlayCanvas'), octx = ovCanvas.getContext('2d');
-const paper = document.getElementById('paper'), stage = document.getElementById('stage');
-const rTop = document.getElementById('rulerTop'), rLeft = document.getElementById('rulerLeft');
-const palette = ['#111111','#ffffff','#38bdf8','#facc15','#ef4444','#10b981','#a855f7','#fb7185','#f97316','#14b8a6','#64748b','#7c3aed'];
+let state = {
+  tool: 'brush', // Start cleanly in brush mode (no empty box on startup!)
+  color: '#111111',
+  brushType: 'monoline', brushSize: 24, brushOpacity: 100, brushSoftness: 15, brushSpacing: 8, customBrushImg: null,
+  eraserType: 'hard', eraserSize: 40, eraserOpacity: 100, eraserSoftness: 25,
+  rulerUnit: 'cm', // cm, inch, mm
+  view: { x: 20, y: 20, scale: 0.25, rot: 0 },
+  guides: [], // { axis: 'h'|'v', pos: px }
+  layers: [],
+  activeLayerId: null,
+  clipboardLayer: null,
+  undoStack: [], redoStack: [],
+  fonts: [
+    { name: 'Sans Serif', family: 'sans-serif' },
+    { name: 'Serif', family: 'Georgia, serif' },
+    { name: 'Monospace', family: 'monospace' },
+    { name: 'Cursive', family: 'cursive' }
+  ],
+  textDraft: { family: 'sans-serif', size: 90, bold: false, italic: false, outline: false, shadow: false, editLayerId: null },
+  sel: { mode: 'lasso', path: null, maskCanvas: null, active: false, antsOffset: 0 },
+  ctxTargetId: null
+};
 
-let tool = 'brush', brushType = 'pen', eraserType = 'hard', rulerUnit = 'cm';
-let brushColor = '#111111', brushSize = 14, brushAlpha = 1, customBrushImg = null;
-let selMode = 'lasso', selPts = [], selBox = null;
-let guides = [], draggingGuide = null;
-let view = { x: 40, y: 50, scale: 0.28, angle: 0 }, activePointers = new Map(), startGesture = null;
-let layers = [], activeIdx = 0, history = [], redoStack = [], clipboardLayer = null;
-let isDrawing = false, lastPt = null, tMode = 'move', tStart = null, longTimer = null;
-
-function createLayer(name, bx=0, by=0, bw=A4_W, bh=A4_H) {
-  const c = document.createElement('canvas'); c.width = A4_W; c.height = A4_H;
-  return { name, canvas: c, ctx: c.getContext('2d'), visible: true, opacity: 1, blend: 'source-over', x: 0, y: 0, scale: 1, rot: 0, bx, by, bw, bh };
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.style.display='none', 2000);
 }
 
-function init() {
-  layers = [createLayer('Layer 1')]; activeIdx = 0;
-  document.getElementById('colorDisc').style.background = brushColor;
-  buildSwatches(); resetView(); saveHistory(); render(); renderLayersUI(); updateFontPreview();
+function uid(){ return 'L_' + Math.random().toString(36).slice(2,9); }
+
+function makeBlankCanvas(){
+  const c = document.createElement('canvas');
+  c.width = A4_W; c.height = A4_H;
+  return c;
 }
 
-function resetView() {
-  const sw = stage.clientWidth, sh = stage.clientHeight;
-  const s = Math.min((sw - 60) / A4_W, (sh - 75) / A4_H);
-  view = { scale: s, angle: 0, x: (sw - A4_W * s) / 2, y: (sh - A4_H * s) / 2 };
-  applyTransform();
-}
-window.addEventListener('resize', drawRulers);
-
-function applyTransform() {
-  paper.style.width = A4_W + 'px'; paper.style.height = A4_H + 'px';
-  paper.style.transform = `translate(${view.x}px, ${view.y}px) rotate(${view.angle}deg) scale(${view.scale})`;
-  drawRulers(); drawOverlay();
+function createDrawingLayer(name){
+  return {
+    id: uid(), name: name || ('Layer ' + (state.layers.length + 1)),
+    type: 'drawing', visible: true, opacity: 1,
+    x: A4_W/2, y: A4_H/2, scale: 1, rot: 0,
+    canvas: makeBlankCanvas(), hasContent: false
+  };
 }
 
-function cycleUnit() { const o = ['cm','in','mm']; setUnit(o[(o.indexOf(rulerUnit)+1)%o.length]); }
-function setUnit(u) { rulerUnit = u; document.getElementById('rulerUnitBtn').textContent = u; drawRulers(); drawOverlay(); }
-
-function fmtUnit(px) {
-  if (rulerUnit === 'in') return (px / PX_PER_IN).toFixed(2) + ' in';
-  if (rulerUnit === 'mm') return Math.round(px / PX_PER_MM) + ' mm';
-  return (px / PX_PER_CM).toFixed(1) + ' cm';
+function getActiveLayer(){
+  return state.layers.find(l => l.id === state.activeLayerId) || state.layers[state.layers.length - 1];
 }
 
-function drawRulers() {
-  rTop.width = stage.clientWidth; rTop.height = 24; rLeft.width = 24; rLeft.height = stage.clientHeight;
-  const tc = rTop.getContext('2d'), lc = rLeft.getContext('2d');
-  tc.clearRect(0,0,rTop.width,24); lc.clearRect(0,0,24,rLeft.height);
-  tc.fillStyle = '#cbd5e1'; tc.strokeStyle = '#64748b'; tc.font = '9px sans-serif';
-  lc.fillStyle = '#cbd5e1'; lc.strokeStyle = '#64748b'; lc.font = '9px sans-serif';
+function fitA4(){
+  const sw = stage.clientWidth || 320, sh = stage.clientHeight || 520;
+  const s = Math.min((sw - 40) / A4_W, (sh - 40) / A4_H);
+  state.view.scale = Math.max(0.12, Math.min(2, s));
+  state.view.rot = 0;
+  state.view.x = (sw - A4_W * state.view.scale) / 2;
+  state.view.y = (sh - A4_H * state.view.scale) / 2;
+  applyView();
+}
 
-  let pxU = PX_PER_CM * view.scale, maxX = 21, maxY = 29.7, step = 1, sub = 2;
-  if (rulerUnit === 'in') { pxU = PX_PER_IN * view.scale; maxX = 8.27; maxY = 11.69; sub = 4; }
-  else if (rulerUnit === 'mm') { pxU = PX_PER_MM * view.scale; maxX = 210; maxY = 297; step = 10; sub = 2; }
+function applyView(){
+  a4Paper.style.transform = `translate(${state.view.x}px,${state.view.y}px) rotate(${state.view.rot}rad) scale(${state.view.scale})`;
+  drawRulers();
+}
 
-  for (let u = 0; u <= maxX; u += step) {
-    const x = view.x + u * pxU;
-    if (x >= 0 && x <= rTop.width) { tc.beginPath(); tc.moveTo(x,11); tc.lineTo(x,24); tc.stroke(); tc.fillText(u, x+2, 10); }
-    for (let s = 1; s < sub; s++) { const sx = x + (step*pxU*s)/sub; if (sx>=0 && sx<=rTop.width && sx<=view.x+maxX*pxU) { tc.beginPath(); tc.moveTo(sx,17); tc.lineTo(sx,24); tc.stroke(); } }
+function screenToA4(sx, sy){
+  const r = stage.getBoundingClientRect();
+  let dx = (sx - r.left) - state.view.x;
+  let dy = (sy - r.top) - state.view.y;
+  const cos = Math.cos(-state.view.rot), sin = Math.sin(-state.view.rot);
+  return {
+    x: (dx * cos - dy * sin) / state.view.scale,
+    y: (dx * sin + dy * cos) / state.view.scale
+  };
+}
+
+function pxToUnit(px){
+  const inches = px / DPI;
+  if(state.rulerUnit === 'inch') return inches.toFixed(2) + ' in';
+  if(state.rulerUnit === 'mm') return (inches * 25.4).toFixed(1) + ' mm';
+  return (inches * 2.54).toFixed(1) + ' cm';
+}
+
+function drawRulers(){
+  const w = rulerTop.width = stage.clientWidth;
+  const h = rulerTop.height = 24;
+  const lw = rulerLeft.width = 24;
+  const lh = rulerLeft.height = stage.clientHeight;
+  const tc = rulerTop.getContext('2d'), lc = rulerLeft.getContext('2d');
+  tc.clearRect(0,0,w,h); lc.clearRect(0,0,lw,lh);
+  tc.fillStyle = lc.fillStyle = '#8d96a8';
+  tc.strokeStyle = lc.strokeStyle = '#586074';
+  tc.font = lc.font = '9px sans-serif';
+
+  const unitPx = state.rulerUnit === 'inch' ? DPI : (state.rulerUnit === 'mm' ? DPI / 25.4 * 10 : DPI / 2.54);
+  const maxUnits = state.rulerUnit === 'inch' ? 10 : 32;
+
+  for(let u = 0; u <= maxUnits; u++){
+    const a4x = u * unitPx;
+    const sx = state.view.x + a4x * state.view.scale;
+    if(sx >= 0 && sx <= w){
+      tc.beginPath(); tc.moveTo(sx, 12); tc.lineTo(sx, 24); tc.stroke();
+      tc.fillText(state.rulerUnit === 'mm' ? u*10 : u, sx + 2, 10);
+    }
+    const sy = state.view.y + a4x * state.view.scale;
+    if(sy >= 0 && sy <= lh){
+      lc.beginPath(); lc.moveTo(12, sy); lc.lineTo(24, sy); lc.stroke();
+      lc.fillText(state.rulerUnit === 'mm' ? u*10 : u, 2, sy + 9);
+    }
   }
-  for (let u = 0; u <= maxY; u += step) {
-    const y = view.y + u * pxU;
-    if (y >= 0 && y <= rLeft.height) { lc.beginPath(); lc.moveTo(11,y); lc.lineTo(24,y); lc.stroke(); lc.fillText(u, 1, y+9); }
-    for (let s = 1; s < sub; s++) { const sy = y + (step*pxU*s)/sub; if (sy>=0 && sy<=rLeft.height && sy<=view.y+maxY*pxU) { lc.beginPath(); lc.moveTo(17,sy); lc.lineTo(24,sy); lc.stroke(); } }
+}
+
+function renderAll(){
+  mainCtx.clearRect(0,0,A4_W,A4_H);
+  for(const l of state.layers){
+    if(!l.visible) continue;
+    mainCtx.save();
+    mainCtx.globalAlpha = l.opacity;
+    if(l.type === 'drawing'){
+      mainCtx.translate(l.x, l.y);
+      mainCtx.rotate(l.rot);
+      mainCtx.scale(l.scale, l.scale);
+      mainCtx.drawImage(l.canvas, -A4_W/2, -A4_H/2);
+    } else if(l.type === 'image' && l.img){
+      mainCtx.translate(l.x, l.y);
+      mainCtx.rotate(l.rot);
+      mainCtx.scale(l.scale, l.scale);
+      mainCtx.drawImage(l.img, -l.w/2, -l.h/2, l.w, l.h);
+    } else if(l.type === 'text'){
+      mainCtx.translate(l.x, l.y);
+      mainCtx.rotate(l.rot);
+      mainCtx.scale(l.scale, l.scale);
+      applyTextStyle(mainCtx, l);
+      mainCtx.fillText(l.text, 0, 0);
+      if(l.outline){ mainCtx.lineWidth = Math.max(2, l.fontSize*0.05); mainCtx.strokeStyle = '#ffffff'; mainCtx.strokeText(l.text, 0, 0); }
+    }
+    mainCtx.restore();
   }
-}
-
-// Drag Guides from Top & Left Rulers
-rTop.addEventListener('pointerdown', e => {
-  const g = { type: 'h', pos: screenToCanvas(e.clientX, e.clientY).y };
-  guides.push(g); draggingGuide = g; drawOverlay();
-});
-rLeft.addEventListener('pointerdown', e => {
-  const g = { type: 'v', pos: screenToCanvas(e.clientX, e.clientY).x };
-  guides.push(g); draggingGuide = g; drawOverlay();
-});
-
-function buildSwatches() {
-  const wrap = document.getElementById('colorSwatches');
-  palette.forEach(col => {
-    const s = document.createElement('div'); s.className = 'swatch' + (col === brushColor ? ' active' : '');
-    s.style.background = col; s.onclick = () => pickColor(col); wrap.appendChild(s);
-  });
-}
-function pickColor(col) { brushColor = col; document.getElementById('colorDisc').style.background = col; document.getElementById('nativeColor').value = col; updateFontPreview(); }
-function closePops() { document.querySelectorAll('.popover').forEach(p => p.classList.remove('show')); }
-function togglePop(id) { const p = document.getElementById(id), w = p.classList.contains('show'); closePops(); if (!w) p.classList.add('show'); }
-
-function openSubTool(t, popId) {
-  tool = t;
-  ['m-brush','m-eraser','m-select','m-move'].forEach(id => document.getElementById(id).classList.remove('active'));
-  const el = document.getElementById('m-' + t); if (el) el.classList.add('active');
-  closePops(); if (popId) document.getElementById(popId).classList.add('show');
   drawOverlay();
 }
-function setBrush(type, btn) { brushType = type; customBrushImg = null; document.querySelectorAll('#brushList .pro-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-function setEraser(type, btn) { eraserType = type; btn.parentElement.querySelectorAll('.pro-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
 
-function screenToCanvas(clientX, clientY) {
-  const r = stage.getBoundingClientRect(), sx = clientX - r.left - view.x, sy = clientY - r.top - view.y;
-  const rad = -view.angle * Math.PI / 180;
-  return { x: (sx * Math.cos(rad) - sy * Math.sin(rad)) / view.scale, y: (sx * Math.sin(rad) + sy * Math.cos(rad)) / view.scale };
+function applyTextStyle(ctx, l){
+  const weight = l.bold ? 'bold ' : '';
+  const style = l.italic ? 'italic ' : '';
+  ctx.font = `${style}${weight}${l.fontSize}px ${l.fontFamily}`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = l.color;
+  if(l.shadow){ ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
+  else { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; }
 }
 
-function getLayerCenter(l) { return { cx: l.x + l.bx + l.bw / 2, cy: l.y + l.by + l.bh / 2 }; }
+function getLayerBounds(l){
+  if(!l) return null;
+  if(l.type === 'image' && l.img) return { w: l.w * l.scale, h: l.h * l.scale };
+  if(l.type === 'text'){
+    mainCtx.save(); applyTextStyle(mainCtx, l);
+    const m = mainCtx.measureText(l.text || ' ');
+    mainCtx.restore();
+    return { w: Math.max(40, m.width + 24) * l.scale, h: Math.max(40, l.fontSize * 1.25) * l.scale };
+  }
+  if(l.type === 'drawing' && l.hasContent) return { w: A4_W * l.scale, h: A4_H * l.scale };
+  return null;
+}
+
+/* Universal Left Sliders Sync */
+function syncSlidersToContext(){
+  const sSlider = document.getElementById('universalSize');
+  const oSlider = document.getElementById('universalOpacity');
+  const sLbl = document.getElementById('sizeLabel');
+  const sVal = document.getElementById('sizeVal');
+  const oVal = document.getElementById('opacityVal');
+  const l = getActiveLayer();
+
+  if((state.tool === 'transform' || state.tool === 'text') && l && (l.type === 'text' || l.type === 'image' || l.hasContent)){
+    if(l.type === 'text'){
+      sLbl.textContent = 'Font';
+      sSlider.min = 16; sSlider.max = 300; sSlider.value = Math.round(l.fontSize);
+      sVal.textContent = Math.round(l.fontSize) + 'px';
+    } else {
+      sLbl.textContent = 'Scale';
+      sSlider.min = 10; sSlider.max = 300; sSlider.value = Math.round(l.scale * 100);
+      sVal.textContent = Math.round(l.scale * 100) + '%';
+    }
+    oSlider.value = Math.round(l.opacity * 100);
+    oVal.textContent = Math.round(l.opacity * 100) + '%';
+  } else if(state.tool === 'eraser'){
+    sLbl.textContent = 'Eraser';
+    sSlider.min = 2; sSlider.max = 200; sSlider.value = state.eraserSize;
+    sVal.textContent = state.eraserSize + 'px';
+    oSlider.value = state.eraserOpacity;
+    oVal.textContent = state.eraserOpacity + '%';
+  } else {
+    sLbl.textContent = 'Brush';
+    sSlider.min = 1; sSlider.max = 200; sSlider.value = state.brushSize;
+    sVal.textContent = state.brushSize + 'px';
+    oSlider.value = state.brushOpacity;
+    oVal.textContent = state.brushOpacity + '%';
+  }
+}
+
+function applyUniversalSize(val){
+  const l = getActiveLayer();
+  if((state.tool === 'transform' || state.tool === 'text') && l && (l.type === 'text' || l.type === 'image' || l.hasContent)){
+    if(l.type === 'text'){ l.fontSize = Math.max(16, Math.min(300, val)); }
+    else { l.scale = Math.max(0.1, Math.min(3, val / 100)); }
+    renderAll();
+  } else if(state.tool === 'eraser'){
+    state.eraserSize = Math.max(2, Math.min(200, val));
+  } else {
+    state.brushSize = Math.max(1, Math.min(200, val));
+  }
+  syncSlidersToContext();
+}
+
+function applyUniversalOpacity(val){
+  const l = getActiveLayer();
+  if((state.tool === 'transform' || state.tool === 'text') && l && (l.type === 'text' || l.type === 'image' || l.hasContent)){
+    l.opacity = Math.max(0.05, Math.min(1, val / 100));
+    renderAll();
+  } else if(state.tool === 'eraser'){
+    state.eraserOpacity = Math.max(5, Math.min(100, val));
+  } else {
+    state.brushOpacity = Math.max(5, Math.min(100, val));
+  }
+  syncSlidersToContext();
+}
+</script>
+<script>
+function saveHistory(){
+  const snap = state.layers.map(l => {
+    const copy = { ...l };
+    if(l.type === 'drawing'){
+      const c = makeBlankCanvas(); c.getContext('2d').drawImage(l.canvas, 0, 0);
+      copy.canvas = c;
+    }
+    return copy;
+  });
+  state.undoStack.push(snap);
+  if(state.undoStack.length > 25) state.undoStack.shift();
+  state.redoStack = [];
+}
+
+function restoreSnap(snap){
+  state.layers = snap.map(l => {
+    const copy = { ...l };
+    if(l.type === 'drawing'){
+      const c = makeBlankCanvas(); c.getContext('2d').drawImage(l.canvas, 0, 0);
+      copy.canvas = c;
+    }
+    return copy;
+  });
+  if(!getActiveLayer() && state.layers.length) state.activeLayerId = state.layers[state.layers.length-1].id;
+  renderAll(); refreshLayersUI(); syncSlidersToContext();
+}
+
+/* Draw Overlay: Guides, Transform Box (ONLY when tool==='transform' and layer has content), Selection Ants */
+function drawOverlay(){
+  overlayCtx.clearRect(0,0,A4_W,A4_H);
+
+  // 1. Photoshop-style Guides
+  for(const g of state.guides){
+    overlayCtx.save();
+    overlayCtx.strokeStyle = '#00e5ff'; overlayCtx.lineWidth = 2 / state.view.scale;
+    overlayCtx.setLineDash([10/state.view.scale, 6/state.view.scale]);
+    overlayCtx.beginPath();
+    if(g.axis === 'h'){ overlayCtx.moveTo(0, g.pos); overlayCtx.lineTo(A4_W, g.pos); }
+    else { overlayCtx.moveTo(g.pos, 0); overlayCtx.lineTo(g.pos, A4_H); }
+    overlayCtx.stroke(); overlayCtx.restore();
+  }
+
+  // 2. Transform Bounding Box (Never shown on empty startup!)
+  const l = getActiveLayer();
+  const bounds = (state.tool === 'transform') ? getLayerBounds(l) : null;
+  if(state.tool === 'transform' && l && bounds){
+    const s = state.view.scale;
+    const hw = bounds.w / 2, hh = bounds.h / 2;
+    overlayCtx.save();
+    overlayCtx.translate(l.x, l.y);
+    overlayCtx.rotate(l.rot);
+    overlayCtx.strokeStyle = '#2ea8ff'; overlayCtx.lineWidth = 2.5 / s;
+    overlayCtx.setLineDash([8/s, 5/s]);
+    overlayCtx.strokeRect(-hw, -hh, bounds.w, bounds.h);
+    overlayCtx.setLineDash([]);
+
+    const r = 10 / s;
+    const pts = [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh],[0,-hh - 36/s]];
+    overlayCtx.beginPath(); overlayCtx.moveTo(0, -hh); overlayCtx.lineTo(0, -hh - 36/s); overlayCtx.stroke();
+    for(const p of pts){
+      overlayCtx.beginPath(); overlayCtx.arc(p[0], p[1], r, 0, Math.PI*2);
+      overlayCtx.fillStyle = '#ffffff'; overlayCtx.fill();
+      overlayCtx.lineWidth = 2.5 / s; overlayCtx.strokeStyle = '#2ea8ff'; overlayCtx.stroke();
+    }
+
+    overlayCtx.fillStyle = 'rgba(14,16,21,0.88)';
+    const lbl = `${pxToUnit(bounds.w)} × ${pxToUnit(bounds.h)}`;
+    overlayCtx.font = `bold ${Math.round(12/s)}px sans-serif`;
+    const tw = overlayCtx.measureText(lbl).width + 14/s;
+    overlayCtx.fillRect(-tw/2, hh + 10/s, tw, 20/s);
+    overlayCtx.fillStyle = '#2ea8ff'; overlayCtx.textAlign = 'center'; overlayCtx.textBaseline = 'middle';
+    overlayCtx.fillText(lbl, 0, hh + 20/s);
+    overlayCtx.restore();
+  }
+
+  // 3. Procreate-style Cut Selection Mask & Marching Ants
+  if(state.sel.path && state.sel.path.length > 1){
+    overlayCtx.save();
+    overlayCtx.fillStyle = 'rgba(20, 80, 140, 0.28)';
+    overlayCtx.beginPath();
+    overlayCtx.rect(0, 0, A4_W, A4_H);
+    traceSelPath(overlayCtx, state.sel.path);
+    overlayCtx.fill('evenodd');
+
+    overlayCtx.beginPath();
+    traceSelPath(overlayCtx, state.sel.path);
+    overlayCtx.strokeStyle = '#ffffff'; overlayCtx.lineWidth = 2.5 / state.view.scale;
+    overlayCtx.setLineDash([10/state.view.scale, 8/state.view.scale]);
+    overlayCtx.lineDashOffset = -state.sel.antsOffset;
+    overlayCtx.stroke();
+    overlayCtx.restore();
+  }
+}
+
+function traceSelPath(ctx, pts){
+  if(!pts || pts.length < 2) return;
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+}
+
+setInterval(()=>{
+  if(state.sel.active && state.sel.path){
+    state.sel.antsOffset = (state.sel.antsOffset + 1.5) % 100;
+    drawOverlay();
+  }
+}, 80);
+
+/* Brush & Eraser Stroke Engine */
+function stampBrush(ctx, x, y, isErase){
+  const size = isErase ? state.eraserSize : state.brushSize;
+  const op = (isErase ? state.eraserOpacity : state.brushOpacity) / 100;
+  const soft = (isErase ? state.eraserSoftness : state.brushSoftness) / 100;
+  ctx.save();
+  ctx.globalAlpha = op;
+  ctx.globalCompositeOperation = isErase ? 'destination-out' : 'source-over';
+
+  if(!isErase && state.customBrushImg){
+    ctx.drawImage(state.customBrushImg, x - size/2, y - size/2, size, size);
+    ctx.restore(); return;
+  }
+
+  const rad = size / 2;
+  if((!isErase && state.brushType === 'airbrush') || (isErase && state.eraserType === 'soft') || soft > 0.25){
+    const g = ctx.createRadialGradient(x, y, rad * (1 - soft), x, y, Math.max(1, rad));
+    g.addColorStop(0, isErase ? 'rgba(0,0,0,1)' : state.color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
+  } else if(!isErase && state.brushType === 'stipple'){
+    ctx.fillStyle = state.color;
+    for(let i=0;i<6;i++){
+      const ox = (Math.random()-0.5)*size, oy = (Math.random()-0.5)*size;
+      ctx.beginPath(); ctx.arc(x+ox, y+oy, Math.max(1, size*0.12), 0, Math.PI*2); ctx.fill();
+    }
+  } else if(!isErase && state.brushType === 'neon'){
+    ctx.shadowColor = state.color; ctx.shadowBlur = size * 0.6;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(x, y, Math.max(1, rad*0.55), 0, Math.PI*2); ctx.fill();
+  } else if(isErase && state.eraserType === 'chisel'){
+    ctx.fillStyle = '#000';
+    ctx.translate(x,y); ctx.rotate(0.4);
+    ctx.fillRect(-rad, -rad*0.4, size, size*0.8);
+  } else {
+    ctx.fillStyle = isErase ? '#000' : state.color;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* Pointer Engine: 2-Finger Pinch/Rotate + 1-Finger Draw/Transform/Cut + Long-Press */
+let pointers = new Map(), pinchInit = null, activeAction = null, lastPt = null, selStart = null, lpTimer = null;
+function clearLongPress(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } }
 
 stage.addEventListener('pointerdown', e => {
-  closePops(); activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (activePointers.size === 2) {
-    clearTimeout(longTimer); isDrawing = false; const pts = [...activePointers.values()];
-    startGesture = { dist: Math.hypot(pts[1].x-pts[0].x, pts[1].y-pts[0].y), ang: Math.atan2(pts[1].y-pts[0].y, pts[1].x-pts[0].x)*180/Math.PI, midX: (pts[0].x+pts[1].x)/2, midY: (pts[0].y+pts[1].y)/2, view: {...view} };
+  closePopovers();
+  document.getElementById('ctxMenu').classList.remove('open');
+  stage.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if(pointers.size === 2){
+    clearLongPress(); activeAction = null;
+    const pts = [...pointers.values()];
+    pinchInit = {
+      dist: Math.hypot(pts[1].x-pts[0].x, pts[1].y-pts[0].y),
+      angle: Math.atan2(pts[1].y-pts[0].y, pts[1].x-pts[0].x),
+      cx: (pts[0].x+pts[1].x)/2, cy: (pts[0].y+pts[1].y)/2,
+      view: { ...state.view }
+    };
     return;
   }
-  if (activePointers.size === 1) {
-    const pt = screenToCanvas(e.clientX, e.clientY); lastPt = pt;
-    const hitG = guides.find(g => g.type === 'h' ? Math.abs(pt.y - g.pos) < 25 : Math.abs(pt.x - g.pos) < 25);
-    if (hitG) { draggingGuide = hitG; return; }
+  if(pointers.size > 1) return;
 
-    isDrawing = true;
-    if (tool === 'move') {
-      const l = layers[activeIdx], { cx, cy } = getLayerCenter(l);
-      const rad = -l.rot * Math.PI / 180, dx = pt.x - cx, dy = pt.y - cy;
-      const lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
-      const hw = (l.bw * l.scale) / 2, hh = (l.bh * l.scale) / 2;
-      if (Math.hypot(lx, ly + hh + 55) < 40) tMode = 'rotate';
-      else if (Math.hypot(Math.abs(lx) - hw, Math.abs(ly) - hh) < 48) tMode = 'scale';
-      else tMode = 'move';
-      tStart = { pt, x: l.x, y: l.y, scale: l.scale, rot: l.rot, cx, cy, dist: Math.max(10, Math.hypot(dx, dy)), ang: Math.atan2(dy, dx) * 180 / Math.PI };
-      longTimer = setTimeout(() => { isDrawing = false; togglePop('pop-layer-menu'); }, 520);
-    } else if (tool === 'select') {
-      if (selMode === 'lasso') { selPts = [pt]; selBox = null; } else { selBox = { x: pt.x, y: pt.y, w: 0, h: 0 }; selPts = []; }
-      drawOverlay();
-    } else if (tool === 'brush' || tool === 'eraser') drawStroke(pt, pt);
+  const pt = screenToA4(e.clientX, e.clientY);
+  lastPt = pt;
+  const l = getActiveLayer();
+  clearLongPress();
+  lpTimer = setTimeout(()=>{
+    if(l && (l.type === 'text' || l.type === 'image' || l.hasContent)){
+      activeAction = null;
+      openContextMenu(e.clientX, e.clientY, l.id);
+    }
+  }, 520);
+
+  if(state.tool === 'hand'){ activeAction = 'pan'; return; }
+
+  if(state.tool === 'transform'){
+    const b = getLayerBounds(l);
+    if(!l || !b){ toast('Select a layer with content'); return; }
+    const dx = pt.x - l.x, dy = pt.y - l.y;
+    const c = Math.cos(-l.rot), s = Math.sin(-l.rot);
+    const lx = dx*c - dy*s, ly = dx*s + dy*c;
+    const hw = b.w/2, hh = b.h/2, hit = 26 / state.view.scale;
+    saveHistory();
+    if(Math.hypot(lx - 0, ly - (-hh - 36/state.view.scale)) < hit) activeAction = 't_rot';
+    else if(Math.abs(Math.abs(lx) - hw) < hit && Math.abs(Math.abs(ly) - hh) < hit) activeAction = 't_scale';
+    else activeAction = 't_move';
+    return;
   }
-});
 
-window.addEventListener('pointermove', e => {
-  if (draggingGuide) {
-    const pt = screenToCanvas(e.clientX, e.clientY);
-    draggingGuide.pos = draggingGuide.type === 'h' ? pt.y : pt.x;
+  if(state.tool === 'cut'){
+    selStart = pt; activeAction = 'select';
+    state.sel.active = false;
+    state.sel.path = [pt];
     drawOverlay(); return;
   }
-  if (!activePointers.has(e.pointerId)) return;
-  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (activePointers.size === 2 && startGesture) {
-    const pts = [...activePointers.values()], dist = Math.hypot(pts[1].x-pts[0].x, pts[1].y-pts[0].y);
-    const ang = Math.atan2(pts[1].y-pts[0].y, pts[1].x-pts[0].x)*180/Math.PI, midX = (pts[0].x+pts[1].x)/2, midY = (pts[0].y+pts[1].y)/2;
-    view.scale = Math.max(0.15, Math.min(3.5, startGesture.view.scale * (dist / startGesture.dist)));
-    view.angle = startGesture.view.angle + (ang - startGesture.ang);
-    view.x = startGesture.view.x + (midX - startGesture.midX); view.y = startGesture.view.y + (midY - startGesture.midY);
-    applyTransform(); return;
+
+  if(state.tool === 'brush' || state.tool === 'eraser'){
+    if(!l || l.type !== 'drawing'){
+      const nl = createDrawingLayer();
+      state.layers.push(nl); state.activeLayerId = nl.id; refreshLayersUI();
+    }
+    saveHistory();
+    activeAction = state.tool;
+    const cur = getActiveLayer();
+    cur.hasContent = true;
+    stampBrush(cur.canvas.getContext('2d'), pt.x, pt.y, state.tool === 'eraser');
+    renderAll();
   }
-  if (!isDrawing || activePointers.size !== 1) return;
-  const pt = screenToCanvas(e.clientX, e.clientY), l = layers[activeIdx];
-  if (Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) > 8) clearTimeout(longTimer);
-  if (tool === 'move' && tStart) {
-    if (tMode === 'move') { l.x = tStart.x + (pt.x - tStart.pt.x); l.y = tStart.y + (pt.y - tStart.pt.y); }
-    else if (tMode === 'scale') { l.scale = Math.max(0.1, Math.min(5, tStart.scale * (Math.hypot(pt.x - tStart.cx, pt.y - tStart.cy) / tStart.dist))); }
-    else if (tMode === 'rotate') { l.rot = tStart.rot + (Math.atan2(pt.y - tStart.cy, pt.x - tStart.cx) * 180 / Math.PI - tStart.ang); }
-    render(); drawOverlay();
-  } else if (tool === 'select') {
-    if (selMode === 'lasso') selPts.push(pt); else if (selBox) { selBox.w = pt.x - selBox.x; selBox.h = pt.y - selBox.y; }
+});
+
+stage.addEventListener('pointermove', e => {
+  if(!pointers.has(e.pointerId)) return;
+  const prev = pointers.get(e.pointerId);
+  if(Math.hypot(e.clientX - prev.x, e.clientY - prev.y) > 8) clearLongPress();
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if(pointers.size === 2 && pinchInit){
+    const pts = [...pointers.values()];
+    const dist = Math.hypot(pts[1].x-pts[0].x, pts[1].y-pts[0].y);
+    const angle = Math.atan2(pts[1].y-pts[0].y, pts[1].x-pts[0].x);
+    const cx = (pts[0].x+pts[1].x)/2, cy = (pts[0].y+pts[1].y)/2;
+    const r = stage.getBoundingClientRect();
+    const factor = dist / Math.max(10, pinchInit.dist);
+    const newScale = Math.max(0.1, Math.min(4, pinchInit.view.scale * factor));
+    const dRot = angle - pinchInit.angle;
+    const ox = pinchInit.cx - r.left - pinchInit.view.x;
+    const oy = pinchInit.cy - r.top - pinchInit.view.y;
+    const cos = Math.cos(dRot), sin = Math.sin(dRot);
+    state.view.scale = newScale;
+    state.view.rot = pinchInit.view.rot + dRot;
+    state.view.x = (cx - r.left) - (ox*cos - oy*sin) * factor;
+    state.view.y = (cy - r.top) - (ox*sin + oy*cos) * factor;
+    applyView(); return;
+  }
+
+  if(!activeAction) return;
+  const pt = screenToA4(e.clientX, e.clientY);
+  const l = getActiveLayer();
+
+  if(activeAction === 'pan'){
+    state.view.x += e.clientX - prev.x; state.view.y += e.clientY - prev.y; applyView();
+  } else if(activeAction === 't_move' && l){
+    l.x += pt.x - lastPt.x; l.y += pt.y - lastPt.y; renderAll();
+  } else if(activeAction === 't_rot' && l){
+    l.rot = Math.atan2(pt.y - l.y, pt.x - l.x) + Math.PI/2; renderAll();
+  } else if(activeAction === 't_scale' && l){
+    const d1 = Math.hypot(lastPt.x - l.x, lastPt.y - l.y);
+    const d2 = Math.hypot(pt.x - l.x, pt.y - l.y);
+    if(d1 > 5){
+      if(l.type === 'text') l.fontSize = Math.max(16, Math.min(400, l.fontSize * (d2/d1)));
+      else l.scale = Math.max(0.1, Math.min(4, l.scale * (d2/d1)));
+      syncSlidersToContext(); renderAll();
+    }
+  } else if(activeAction === 'select'){
+    if(state.sel.mode === 'lasso'){
+      state.sel.path.push(pt);
+    } else if(state.sel.mode === 'rect'){
+      state.sel.path = [selStart, {x:pt.x,y:selStart.y}, pt, {x:selStart.x,y:pt.y}];
+    } else {
+      const cx = (selStart.x+pt.x)/2, cy = (selStart.y+pt.y)/2;
+      const rx = Math.abs(pt.x-selStart.x)/2, ry = Math.abs(pt.y-selStart.y)/2;
+      state.sel.path = [];
+      for(let i=0;i<32;i++){ const a=i/32*Math.PI*2; state.sel.path.push({x:cx+Math.cos(a)*rx, y:cy+Math.sin(a)*ry}); }
+    }
     drawOverlay();
-  } else if (tool === 'brush' || tool === 'eraser') { drawStroke(lastPt, pt); lastPt = pt; }
+  } else if((activeAction === 'brush' || activeAction === 'eraser') && l){
+    const dist = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y);
+    const step = Math.max(2, (activeAction==='eraser'?state.eraserSize:state.brushSize) * (state.brushSpacing/100));
+    const ctx = l.canvas.getContext('2d');
+    for(let d=0; d<=dist; d+=step){
+      const t = dist ? d/dist : 0;
+      stampBrush(ctx, lastPt.x + (pt.x-lastPt.x)*t, lastPt.y + (pt.y-lastPt.y)*t, activeAction === 'eraser');
+    }
+    renderAll();
+  }
+  lastPt = pt;
 });
 
-window.addEventListener('pointerup', e => {
-  clearTimeout(longTimer);
-  if (draggingGuide) {
-    guides = guides.filter(g => g.type === 'h' ? (g.pos >= 0 && g.pos <= A4_H) : (g.pos >= 0 && g.pos <= A4_W));
-    draggingGuide = null; drawOverlay(); return;
+function endPointer(e){
+  clearLongPress();
+  pointers.delete(e.pointerId);
+  if(pointers.size < 2) pinchInit = null;
+  if(activeAction === 'select' && state.sel.path && state.sel.path.length > 2){
+    state.sel.active = true; drawOverlay();
   }
-  activePointers.delete(e.pointerId); if (activePointers.size < 2) startGesture = null;
-  if (isDrawing) { isDrawing = false; if (tool === 'brush' || tool === 'eraser' || tool === 'move') saveHistory(); }
-});
-
-function drawStroke(p1, p2) {
-  const lay = layers[activeIdx], ctx = lay.ctx, dist = Math.hypot(p2.x-p1.x, p2.y-p1.y);
-  const step = Math.max(1, +document.getElementById('brushSpace').value);
-  ctx.save();
-  if (tool === 'eraser') {
-    ctx.globalCompositeOperation = 'destination-out';
-    const soft = +document.getElementById('eraserSoft').value;
-    ctx.lineCap = eraserType === 'chisel' ? 'butt' : 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = brushSize; ctx.strokeStyle = 'rgba(0,0,0,1)';
-    if (eraserType === 'soft' || soft > 0) { ctx.shadowColor = 'rgba(0,0,0,1)'; ctx.shadowBlur = eraserType === 'soft' ? Math.max(12, soft) : soft; }
-    ctx.beginPath(); ctx.moveTo(p1.x-lay.x, p1.y-lay.y); ctx.lineTo(p2.x-lay.x, p2.y-lay.y); ctx.stroke();
-  } else if (customBrushImg) {
-    const steps = Math.max(1, Math.ceil(dist / (brushSize * 0.35))); ctx.globalAlpha = brushAlpha;
-    for (let i = 0; i <= steps; i++) { const t = i/steps; ctx.drawImage(customBrushImg, p1.x+(p2.x-p1.x)*t-lay.x-brushSize/2, p1.y+(p2.y-p1.y)*t-lay.y-brushSize/2, brushSize, brushSize); }
-  } else {
-    const soft = +document.getElementById('brushSoft').value;
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = brushType === 'airbrush' ? brushAlpha * 0.35 : brushAlpha;
-    ctx.strokeStyle = brushColor; ctx.fillStyle = brushColor; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.lineWidth = brushType === 'ink' ? Math.max(2, brushSize - Math.min(brushSize * 0.5, dist * 0.25)) : brushSize;
-    if (brushType === 'airbrush' || soft > 0) { ctx.shadowColor = brushColor; ctx.shadowBlur = brushType === 'airbrush' ? brushSize * 0.8 : soft; }
-    if (brushType === 'neon') { ctx.shadowColor = brushColor; ctx.shadowBlur = brushSize * 1.4; ctx.strokeStyle = '#fff'; }
-    if (brushType === 'stipple') {
-      const n = Math.max(1, Math.floor(dist / (step * 2)));
-      for (let i = 0; i <= n; i++) { const t = i/n; ctx.beginPath(); ctx.arc(p1.x+(p2.x-p1.x)*t-lay.x, p1.y+(p2.y-p1.y)*t-lay.y, brushSize/3, 0, Math.PI*2); ctx.fill(); }
-    } else { ctx.beginPath(); ctx.moveTo(p1.x-lay.x, p1.y-lay.y); ctx.lineTo(p2.x-lay.x, p2.y-lay.y); ctx.stroke(); }
-  }
-  ctx.restore(); render();
+  activeAction = null;
 }
-  function drawOverlay() {
-  octx.clearRect(0, 0, A4_W, A4_H);
-  // Ruler Guidelines
-  guides.forEach(g => {
-    octx.save(); octx.strokeStyle = '#22d3ee'; octx.lineWidth = 2.5; octx.setLineDash([10, 6]);
-    octx.beginPath();
-    if (g.type === 'h') { octx.moveTo(0, g.pos); octx.lineTo(A4_W, g.pos); }
-    else { octx.moveTo(g.pos, 0); octx.lineTo(g.pos, A4_H); }
-    octx.stroke();
-    octx.fillStyle = 'rgba(14,15,18,0.85)'; octx.font = 'bold 22px sans-serif';
-    const lbl = fmtUnit(g.pos);
-    if (g.type === 'h') { octx.fillRect(10, g.pos - 30, 120, 26); octx.fillStyle = '#22d3ee'; octx.fillText(lbl, 16, g.pos - 10); }
-    else { octx.fillRect(g.pos + 6, 12, 120, 26); octx.fillStyle = '#22d3ee'; octx.fillText(lbl, g.pos + 12, 32); }
-    octx.restore();
+stage.addEventListener('pointerup', endPointer);
+stage.addEventListener('pointercancel', endPointer);
+
+/* Dragging Guidelines from Top & Left Rulers */
+function setupRulerDrag(el, axis){
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId);
+    const pt = screenToA4(e.clientX, e.clientY);
+    const g = { axis, pos: axis === 'h' ? pt.y : pt.x };
+    state.guides.push(g); drawOverlay();
+    const move = ev => {
+      const p = screenToA4(ev.clientX, ev.clientY);
+      g.pos = axis === 'h' ? p.y : p.x; drawOverlay();
+    };
+    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
   });
-
-  // Transform Bounding Box
-  if (tool === 'move' && layers[activeIdx]) {
-    const l = layers[activeIdx], { cx, cy } = getLayerCenter(l);
-    const w = l.bw * l.scale, h = l.bh * l.scale;
-    octx.save(); octx.translate(cx, cy); octx.rotate(l.rot * Math.PI / 180);
-    octx.strokeStyle = '#38bdf8'; octx.lineWidth = 3; octx.setLineDash([10, 6]);
-    octx.strokeRect(-w/2, -h/2, w, h); octx.setLineDash([]);
-    // Rotate Stem + Handle
-    octx.beginPath(); octx.moveTo(0, -h/2); octx.lineTo(0, -h/2 - 55); octx.stroke();
-    [[-w/2,-h/2],[w/2,-h/2],[-w/2,h/2],[w/2,h/2],[0,-h/2-55]].forEach(([hx,hy]) => {
-      octx.beginPath(); octx.arc(hx, hy, 14, 0, Math.PI*2); octx.fillStyle = '#fff'; octx.fill(); octx.stroke();
-    });
-    octx.fillStyle = 'rgba(14,15,18,0.85)'; octx.fillRect(-95, h/2 + 10, 190, 28);
-    octx.fillStyle = '#38bdf8'; octx.font = 'bold 20px sans-serif'; octx.textAlign = 'center';
-    octx.fillText(`${fmtUnit(w)} × ${fmtUnit(h)}`, 0, h/2 + 31);
-    octx.restore();
+}
+setupRulerDrag(rulerTop, 'h');
+setupRulerDrag(rulerLeft, 'v');
+  /* Procreate-style Cut Actions */
+function extractSelection(cutFromSource){
+  const l = getActiveLayer();
+  if(!state.sel.active || !state.sel.path || !l){ toast('Draw a selection first'); return; }
+  saveHistory();
+  const src = makeBlankCanvas(), sctx = src.getContext('2d');
+  if(l.type === 'drawing'){ sctx.drawImage(l.canvas, 0, 0); }
+  else if(l.type === 'image' && l.img){
+    sctx.save(); sctx.translate(l.x, l.y); sctx.rotate(l.rot); sctx.scale(l.scale, l.scale);
+    sctx.drawImage(l.img, -l.w/2, -l.h/2, l.w, l.h); sctx.restore();
   }
 
-  // Selection Lasso / Rect
-  octx.save(); octx.strokeStyle = '#facc15'; octx.lineWidth = 4; octx.setLineDash([12, 8]);
-  if (selMode === 'lasso' && selPts.length > 1) { octx.beginPath(); octx.moveTo(selPts[0].x, selPts[0].y); selPts.forEach(p => octx.lineTo(p.x, p.y)); octx.closePath(); octx.stroke(); }
-  else if (selMode === 'rect' && selBox) octx.strokeRect(selBox.x, selBox.y, selBox.w, selBox.h);
-  octx.restore();
-}
+  const dst = makeBlankCanvas(), dctx = dst.getContext('2d');
+  dctx.save(); dctx.beginPath(); traceSelPath(dctx, state.sel.path); dctx.clip();
+  dctx.drawImage(src, 0, 0); dctx.restore();
 
-function buildSelPath(ctx, ox, oy) {
-  ctx.beginPath();
-  if (selMode === 'lasso' && selPts.length > 2) { ctx.moveTo(selPts[0].x-ox, selPts[0].y-oy); selPts.forEach(p => ctx.lineTo(p.x-ox, p.y-oy)); ctx.closePath(); return true; }
-  else if (selMode === 'rect' && selBox && Math.abs(selBox.w) > 5) { ctx.rect(selBox.x-ox, selBox.y-oy, selBox.w, selBox.h); return true; }
-  return false;
-}
-function cutSelection(removeOrig) {
-  const src = layers[activeIdx], newL = createLayer('Cutout ' + (layers.length + 1), src.bx, src.by, src.bw, src.bh);
-  newL.x = src.x; newL.y = src.y; newL.scale = src.scale; newL.rot = src.rot; newL.ctx.save();
-  if (!buildSelPath(newL.ctx, src.x, src.y)) { newL.ctx.restore(); return; }
-  newL.ctx.clip(); newL.ctx.drawImage(src.canvas, 0, 0); newL.ctx.restore();
-  if (removeOrig) { src.ctx.save(); buildSelPath(src.ctx, src.x, src.y); src.ctx.clip(); src.ctx.clearRect(0,0,A4_W,A4_H); src.ctx.restore(); }
-  layers.push(newL); activeIdx = layers.length - 1; clearSelection(); openSubTool('move', null); saveHistory(); render(); renderLayersUI();
-}
-function eraseSelection() { const src = layers[activeIdx]; src.ctx.save(); if (buildSelPath(src.ctx, src.x, src.y)) { src.ctx.clip(); src.ctx.clearRect(0,0,A4_W,A4_H); } src.ctx.restore(); clearSelection(); saveHistory(); render(); closePops(); }
-function clearSelection() { selPts = []; selBox = null; drawOverlay(); }
-
-function duplicateActiveLayer() {
-  const s = layers[activeIdx], d = createLayer(s.name + ' Copy', s.bx, s.by, s.bw, s.bh);
-  d.x = s.x + 30; d.y = s.y + 30; d.scale = s.scale; d.rot = s.rot; d.opacity = s.opacity; d.blend = s.blend;
-  d.ctx.drawImage(s.canvas, 0, 0); layers.push(d); activeIdx = layers.length - 1;
-  saveHistory(); render(); renderLayersUI(); drawOverlay();
-}
-function copyActiveLayer() { clipboardLayer = layers[activeIdx]; duplicateActiveLayer(); }
-function cutActiveLayer() { clipboardLayer = layers[activeIdx]; delLayer(activeIdx); }
-function resetActiveTransform() { const l = layers[activeIdx]; l.scale = 1; l.rot = 0; l.x = 0; l.y = 0; saveHistory(); render(); drawOverlay(); }
-
-function updateFontPreview() {
-  const prev = document.getElementById('fontPreview');
-  prev.textContent = document.getElementById('txtInput').value || 'PhotoCraft';
-  prev.style.fontFamily = document.getElementById('txtFont').value;
-  prev.style.fontWeight = document.getElementById('fBold').classList.contains('active') ? 'bold' : 'normal';
-  prev.style.fontStyle = document.getElementById('fItalic').classList.contains('active') ? 'italic' : 'normal';
-  prev.style.color = brushColor;
-  prev.style.fontSize = Math.min(34, Math.max(16, +document.getElementById('txtSize').value / 3)) + 'px';
-  prev.style.textShadow = document.getElementById('fShadow').classList.contains('active') ? '2px 2px 6px rgba(0,0,0,0.8)' : 'none';
-  prev.style.webkitTextStroke = document.getElementById('fOutline').classList.contains('active') ? '1px #ffffff' : '0px';
-}
-
-function stampText() {
-  const txt = document.getElementById('txtInput').value.trim(); if (!txt) return;
-  const font = document.getElementById('txtFont').value, size = +document.getElementById('txtSize').value;
-  const bold = document.getElementById('fBold').classList.contains('active') ? 'bold ' : '';
-  const italic = document.getElementById('fItalic').classList.contains('active') ? 'italic ' : '';
-  const tmp = createLayer('tmp'); tmp.ctx.font = `${italic}${bold}${size}px "${font}"`;
-  const tw = Math.max(120, tmp.ctx.measureText(txt).width + 60), th = size * 1.4 + 40;
-  const lay = createLayer('Text: ' + txt.slice(0, 10), (A4_W - tw)/2, (A4_H - th)/2, tw, th);
-  lay.ctx.save(); lay.ctx.font = `${italic}${bold}${size}px "${font}"`; lay.ctx.fillStyle = brushColor; lay.ctx.textAlign = 'center'; lay.ctx.textBaseline = 'middle';
-  if (document.getElementById('fShadow').classList.contains('active')) { lay.ctx.shadowColor = 'rgba(0,0,0,0.75)'; lay.ctx.shadowBlur = 12; }
-  lay.ctx.fillText(txt, A4_W / 2, A4_H / 2);
-  if (document.getElementById('fOutline').classList.contains('active')) { lay.ctx.strokeStyle = '#ffffff'; lay.ctx.lineWidth = 3; lay.ctx.strokeText(txt, A4_W / 2, A4_H / 2); }
-  lay.ctx.restore();
-  layers.push(lay); activeIdx = layers.length - 1; openSubTool('move', null); saveHistory(); render(); renderLayersUI();
-}
-
-function importFont() { if (window.AndroidBridge) window.AndroidBridge.pickFont(); }
-window.onFontsLoaded = async function(jsonStr) {
-  const list = JSON.parse(jsonStr), sel = document.getElementById('txtFont');
-  for (const f of list) {
-    if ([...sel.options].some(o => o.value === f.name)) continue;
-    try { const ff = new FontFace(f.name, `url(${f.dataUrl})`); await ff.load(); document.fonts.add(ff); const opt = document.createElement('option'); opt.value = f.name; opt.textContent = f.name + ' ★'; sel.appendChild(opt); } catch (_) {}
+  if(cutFromSource && l.type === 'drawing'){
+    const lctx = l.canvas.getContext('2d');
+    lctx.save(); lctx.globalCompositeOperation = 'destination-out';
+    lctx.beginPath(); traceSelPath(lctx, state.sel.path); lctx.fill(); lctx.restore();
   }
+  const nl = createDrawingLayer('Cut Layer');
+  nl.canvas = dst; nl.hasContent = true;
+  state.layers.push(nl); state.activeLayerId = nl.id;
+  state.sel.path = null; state.sel.active = false;
+  setTool('transform'); refreshLayersUI(); renderAll();
+  toast(cutFromSource ? 'Cut to new layer!' : 'Copied to new layer!');
+}
+
+document.getElementById('btnCutToLayer').onclick = () => extractSelection(true);
+document.getElementById('btnCopyToLayer').onclick = () => extractSelection(false);
+document.getElementById('btnClearSel').onclick = () => {
+  const l = getActiveLayer();
+  if(!state.sel.active || !l || l.type !== 'drawing') return;
+  saveHistory();
+  const lctx = l.canvas.getContext('2d');
+  lctx.save(); lctx.globalCompositeOperation = 'destination-out';
+  lctx.beginPath(); traceSelPath(lctx, state.sel.path); lctx.fill(); lctx.restore();
+  state.sel.path = null; state.sel.active = false; renderAll();
 };
-function importBrushTip() { if (window.AndroidBridge) window.AndroidBridge.pickBrushTip(); }
-window.onBrushImported = function(url) { const img = new Image(); img.onload = () => { customBrushImg = img; closePops(); }; img.src = url; };
+document.getElementById('btnDeselect').onclick = () => { state.sel.path = null; state.sel.active = false; drawOverlay(); };
 
-function render() {
-  vctx.clearRect(0, 0, A4_W, A4_H);
-  const b = document.getElementById('adjBright').value, c = document.getElementById('adjContrast').value, s = document.getElementById('adjSat').value;
-  vctx.save(); vctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
-  layers.forEach(l => {
-    if (!l.visible) return;
-    const { cx, cy } = getLayerCenter(l);
-    vctx.save(); vctx.globalAlpha = l.opacity; vctx.globalCompositeOperation = l.blend;
-    vctx.translate(cx, cy); vctx.rotate(l.rot * Math.PI / 180); vctx.scale(l.scale, l.scale);
-    vctx.drawImage(l.canvas, -(l.bx + l.bw / 2), -(l.by + l.bh / 2));
-    vctx.restore();
-  });
-  vctx.restore();
+/* Long-Press Context Menu */
+function openContextMenu(x, y, layerId){
+  state.ctxTargetId = layerId;
+  const l = state.layers.find(i => i.id === layerId);
+  if(!l) return;
+  document.getElementById('ctxEditText').style.display = l.type === 'text' ? 'flex' : 'none';
+  const m = document.getElementById('ctxMenu');
+  m.classList.add('open');
+  m.style.left = Math.min(window.innerWidth - 190, Math.max(10, x - 60)) + 'px';
+  m.style.top = Math.min(window.innerHeight - 280, Math.max(60, y - 40)) + 'px';
 }
 
-function addLayer() { layers.push(createLayer('Layer ' + (layers.length + 1))); activeIdx = layers.length - 1; saveHistory(); renderLayersUI(); drawOverlay(); }
-function updateLayerProp(k, v) { layers[activeIdx][k] = v; render(); }
-function renderLayersUI() {
-  const list = document.getElementById('layersList'); list.innerHTML = '';
-  for (let i = layers.length - 1; i >= 0; i--) {
-    const l = layers[i], row = document.createElement('div');
-    row.className = 'layer-card' + (i === activeIdx ? ' active' : '');
-    row.innerHTML = `<button class="mini" onclick="event.stopPropagation();layers[${i}].visible=!layers[${i}].visible;render();renderLayersUI()">${l.visible?'👁️':'🚫'}</button><div class="layer-name">${l.name}</div><button class="mini" onclick="event.stopPropagation();moveLayer(${i},1)">▲</button><button class="mini" onclick="event.stopPropagation();moveLayer(${i},-1)">▼</button><button class="mini" onclick="event.stopPropagation();delLayer(${i})" style="color:#f87171;">✕</button>`;
-    row.onclick = () => { activeIdx = i; document.getElementById('layerOpacity').value = Math.round(l.opacity*100); document.getElementById('layerBlend').value = l.blend; renderLayersUI(); drawOverlay(); };
-    list.appendChild(row);
+document.getElementById('ctxEditText').onclick = () => {
+  const l = state.layers.find(i => i.id === state.ctxTargetId);
+  document.getElementById('ctxMenu').classList.remove('open');
+  if(!l || l.type !== 'text') return;
+  state.textDraft = { family: l.fontFamily, size: l.fontSize, bold: l.bold, italic: l.italic, outline: l.outline, shadow: l.shadow, editLayerId: l.id };
+  document.getElementById('textInput').value = l.text;
+  document.getElementById('textSizeSlider').value = l.fontSize;
+  document.getElementById('textSizeVal').textContent = Math.round(l.fontSize) + 'px';
+  document.getElementById('textModalTitle').textContent = 'Edit Text Layer';
+  document.getElementById('btnApplyText').textContent = 'Update Text';
+  updateFontPreview(); openPopover('popText');
+};
+document.getElementById('ctxTransform').onclick = () => {
+  state.activeLayerId = state.ctxTargetId;
+  document.getElementById('ctxMenu').classList.remove('open');
+  setTool('transform');
+};
+document.getElementById('ctxDuplicate').onclick = () => {
+  const l = state.layers.find(i => i.id === state.ctxTargetId);
+  document.getElementById('ctxMenu').classList.remove('open');
+  if(!l) return; saveHistory();
+  const copy = { ...l, id: uid(), name: l.name + ' Copy', x: l.x + 30, y: l.y + 30 };
+  if(l.type === 'drawing'){ const c = makeBlankCanvas(); c.getContext('2d').drawImage(l.canvas,0,0); copy.canvas = c; }
+  state.layers.push(copy); state.activeLayerId = copy.id;
+  refreshLayersUI(); renderAll(); toast('Duplicated!');
+};
+document.getElementById('ctxCopy').onclick = () => {
+  state.clipboardLayer = state.layers.find(i => i.id === state.ctxTargetId);
+  document.getElementById('ctxMenu').classList.remove('open');
+  toast('Copied!');
+};
+document.getElementById('ctxCut').onclick = () => {
+  state.clipboardLayer = state.layers.find(i => i.id === state.ctxTargetId);
+  document.getElementById('ctxDelete').click();
+};
+document.getElementById('ctxClear').onclick = () => {
+  const l = state.layers.find(i => i.id === state.ctxTargetId);
+  document.getElementById('ctxMenu').classList.remove('open');
+  if(!l) return; saveHistory();
+  if(l.type === 'drawing'){ l.canvas.getContext('2d').clearRect(0,0,A4_W,A4_H); l.hasContent = false; }
+  renderAll(); syncSlidersToContext();
+};
+document.getElementById('ctxDelete').onclick = () => {
+  document.getElementById('ctxMenu').classList.remove('open');
+  saveHistory();
+  state.layers = state.layers.filter(i => i.id !== state.ctxTargetId);
+  if(state.layers.length === 0){ state.layers.push(createDrawingLayer('Layer 1')); }
+  state.activeLayerId = state.layers[state.layers.length - 1].id;
+  if(state.tool === 'transform') setTool('brush');
+  refreshLayersUI(); renderAll(); syncSlidersToContext(); toast('Deleted');
+};
+
+/* Layers UI with Long-Press */
+function refreshLayersUI(){
+  const box = document.getElementById('layersList'); box.innerHTML = '';
+  [...state.layers].reverse().forEach(l => {
+    const row = document.createElement('div');
+    row.className = 'layer-item' + (l.id === state.activeLayerId ? ' active' : '');
+    row.innerHTML = `<div class="layer-info"><div class="layer-name">${l.name}</div><div class="layer-sub">${l.type.toUpperCase()} • ${Math.round(l.opacity*100)}%</div></div>
+      <button class="btn" data-vis="${l.id}">${l.visible ? '👁️' : '🚫'}</button>
+      <button class="btn" data-menu="${l.id}">⋮</button>`;
+    let tmr = null;
+    row.addEventListener('pointerdown', e => {
+      if(e.target.dataset.vis || e.target.dataset.menu) return;
+      tmr = setTimeout(()=> openContextMenu(e.clientX, e.clientY, l.id), 480);
+    });
+    row.addEventListener('pointerup', ()=> clearTimeout(tmr));
+    row.addEventListener('pointermove', ()=> clearTimeout(tmr));
+    row.onclick = e => {
+      if(e.target.dataset.vis){ l.visible = !l.visible; refreshLayersUI(); renderAll(); return; }
+      if(e.target.dataset.menu){ const r = e.target.getBoundingClientRect(); openContextMenu(r.left, r.bottom, l.id); return; }
+      state.activeLayerId = l.id; refreshLayersUI(); syncSlidersToContext(); renderAll();
+    };
+    box.appendChild(row);
+  });
+}
+
+/* Text & Fonts */
+function renderFontChips(){
+  const fl = document.getElementById('fontList'); fl.innerHTML = '';
+  state.fonts.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (state.textDraft.family === f.family ? ' active' : '');
+    b.textContent = f.name; b.style.fontFamily = f.family;
+    b.onclick = () => { state.textDraft.family = f.family; renderFontChips(); updateFontPreview(); };
+    fl.appendChild(b);
+  });
+}
+function updateFontPreview(){
+  const p = document.getElementById('fontPreview');
+  p.textContent = document.getElementById('textInput').value || 'PhotoCraft';
+  p.style.fontFamily = state.textDraft.family;
+  p.style.fontWeight = state.textDraft.bold ? 'bold' : 'normal';
+  p.style.fontStyle = state.textDraft.italic ? 'italic' : 'normal';
+  p.style.color = state.color;
+}
+document.getElementById('textInput').oninput = updateFontPreview;
+document.getElementById('textSizeSlider').oninput = e => { state.textDraft.size = +e.target.value; document.getElementById('textSizeVal').textContent = e.target.value + 'px'; };
+['Bold','Italic','Outline','Shadow'].forEach(k => {
+  document.getElementById('tog'+k).onclick = e => {
+    const key = k.toLowerCase(); state.textDraft[key] = !state.textDraft[key];
+    e.target.classList.toggle('active', state.textDraft[key]); updateFontPreview();
+  };
+});
+document.getElementById('btnApplyText').onclick = () => {
+  const txt = document.getElementById('textInput').value.trim();
+  if(!txt) return; saveHistory();
+  if(state.textDraft.editLayerId){
+    const l = state.layers.find(i => i.id === state.textDraft.editLayerId);
+    if(l){
+      l.text = txt; l.name = 'Text: ' + txt.slice(0,12);
+      l.fontFamily = state.textDraft.family; l.fontSize = state.textDraft.size;
+      l.bold = state.textDraft.bold; l.italic = state.textDraft.italic;
+      l.outline = state.textDraft.outline; l.shadow = state.textDraft.shadow; l.color = state.color;
+    }
+  } else {
+    const nl = {
+      id: uid(), name: 'Text: ' + txt.slice(0,12), type: 'text', visible: true, opacity: 1,
+      x: A4_W/2, y: A4_H/2, scale: 1, rot: 0, text: txt, color: state.color,
+      fontFamily: state.textDraft.family, fontSize: state.textDraft.size,
+      bold: state.textDraft.bold, italic: state.textDraft.italic,
+      outline: state.textDraft.outline, shadow: state.textDraft.shadow
+    };
+    state.layers.push(nl); state.activeLayerId = nl.id;
   }
-}
-function moveLayer(i, d) { const t = i + d; if (t < 0 || t >= layers.length) return; [layers[i], layers[t]] = [layers[t], layers[i]]; activeIdx = t; render(); renderLayersUI(); drawOverlay(); }
-function delLayer(i) { if (layers.length <= 1) return; layers.splice(i, 1); activeIdx = Math.max(0, activeIdx - 1); render(); renderLayersUI(); drawOverlay(); }
+  state.textDraft.editLayerId = null;
+  closePopovers(); setTool('transform'); refreshLayersUI(); renderAll();
+};
 
-function saveHistory() {
-  history.push(layers.map(l => ({ name:l.name, visible:l.visible, opacity:l.opacity, blend:l.blend, x:l.x, y:l.y, scale:l.scale, rot:l.rot, bx:l.bx, by:l.by, bw:l.bw, bh:l.bh, data:l.canvas.toDataURL() })));
-  if (history.length > 12) history.shift(); redoStack = [];
+/* UI Wiring */
+function closePopovers(){ document.querySelectorAll('.popover').forEach(p => p.classList.remove('open')); }
+function openPopover(id){
+  const el = document.getElementById(id); const was = el.classList.contains('open');
+  closePopovers(); if(!was) el.classList.add('open');
 }
-function restoreSnap(snap) {
-  let n = 0;
-  layers = snap.map(s => {
-    const l = createLayer(s.name, s.bx, s.by, s.bw, s.bh); l.visible=s.visible; l.opacity=s.opacity; l.blend=s.blend; l.x=s.x; l.y=s.y; l.scale=s.scale; l.rot=s.rot;
-    const img = new Image(); img.onload = () => { l.ctx.drawImage(img, 0, 0); if (++n === snap.length) { render(); renderLayersUI(); drawOverlay(); } }; img.src = s.data; return l;
-  });
-  activeIdx = Math.min(activeIdx, layers.length - 1);
+function setTool(t){
+  state.tool = t;
+  document.querySelectorAll('#popTools [data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  document.getElementById('cutBar').classList.toggle('open', t === 'cut');
+  if(t !== 'cut'){ state.sel.path = null; state.sel.active = false; }
+  syncSlidersToContext(); drawOverlay();
 }
-function undo() { if (history.length > 1) { redoStack.push(history.pop()); restoreSnap(history[history.length - 1]); } }
-function redo() { if (redoStack.length) { const x = redoStack.pop(); history.push(x); restoreSnap(x); } }
 
-function openPhoto() { closePops(); if (window.AndroidBridge) window.AndroidBridge.pickPhoto(); }
-window.onPhotoPicked = function(url) {
+document.getElementById('btnTools').onclick = () => openPopover('popTools');
+document.getElementById('btnLayers').onclick = () => { refreshLayersUI(); openPopover('popLayers'); };
+document.getElementById('btnText').onclick = () => {
+  state.textDraft.editLayerId = null;
+  document.getElementById('textModalTitle').textContent = 'Add Text & Fonts';
+  document.getElementById('btnApplyText').textContent = 'Add Text to A4';
+  renderFontChips(); updateFontPreview(); openPopover('popText');
+};
+document.getElementById('btnOpenBrushStudio').onclick = () => { setTool('brush'); openPopover('popBrush'); };
+document.getElementById('btnOpenEraserStudio').onclick = () => { setTool('eraser'); openPopover('popEraser'); };
+document.querySelectorAll('#popTools [data-tool]').forEach(b => b.onclick = () => { setTool(b.dataset.tool); closePopovers(); });
+document.querySelectorAll('#brushTypes [data-brush]').forEach(b => b.onclick = () => {
+  state.brushType = b.dataset.brush; state.customBrushImg = null;
+  document.querySelectorAll('#brushTypes [data-brush]').forEach(x => x.classList.toggle('active', x===b));
+});
+document.querySelectorAll('#eraserTypes [data-eraser]').forEach(b => b.onclick = () => {
+  state.eraserType = b.dataset.eraser;
+  document.querySelectorAll('#eraserTypes [data-eraser]').forEach(x => x.classList.toggle('active', x===b));
+});
+document.querySelectorAll('#cutBar [data-sel]').forEach(b => b.onclick = () => {
+  state.sel.mode = b.dataset.sel;
+  document.querySelectorAll('#cutBar [data-sel]').forEach(x => x.classList.toggle('active', x===b));
+});
+document.getElementById('brushSoftness').oninput = e => { state.brushSoftness = +e.target.value; document.getElementById('brushSoftVal').textContent = e.target.value+'%'; };
+document.getElementById('brushSpacing').oninput = e => { state.brushSpacing = +e.target.value; document.getElementById('brushSpaceVal').textContent = e.target.value+'%'; };
+document.getElementById('eraserSoftness').oninput = e => { state.eraserSoftness = +e.target.value; document.getElementById('eraserSoftVal').textContent = e.target.value+'%'; };
+
+document.getElementById('universalSize').oninput = e => applyUniversalSize(+e.target.value);
+document.getElementById('universalOpacity').oninput = e => applyUniversalOpacity(+e.target.value);
+document.getElementById('sizePlus').onclick = () => applyUniversalSize(+document.getElementById('universalSize').value + 4);
+document.getElementById('sizeMinus').onclick = () => applyUniversalSize(+document.getElementById('universalSize').value - 4);
+
+document.getElementById('colorPicker').oninput = e => {
+  state.color = e.target.value; document.getElementById('colorDot').style.background = state.color; updateFontPreview();
+};
+document.getElementById('rulerUnitBtn').onclick = () => {
+  const order = ['cm','inch','mm'];
+  state.rulerUnit = order[(order.indexOf(state.rulerUnit)+1)%3];
+  document.getElementById('rulerUnitBtn').textContent = state.rulerUnit;
+  drawRulers(); drawOverlay();
+};
+document.getElementById('btnAddLayer').onclick = () => { saveHistory(); const nl = createDrawingLayer(); state.layers.push(nl); state.activeLayerId = nl.id; refreshLayersUI(); };
+document.getElementById('btnResetView').onclick = () => { fitA4(); closePopovers(); };
+document.getElementById('btnClearGuides').onclick = () => { state.guides = []; drawOverlay(); closePopovers(); };
+document.getElementById('btnUndo').onclick = () => { if(!state.undoStack.length) return; state.redoStack.push(state.layers); restoreSnap(state.undoStack.pop()); };
+document.getElementById('btnRedo').onclick = () => { if(!state.redoStack.length) return; state.undoStack.push(state.layers); restoreSnap(state.redoStack.pop()); };
+
+/* Android Bridge Calls */
+function exportFlatA4(){
+  const out = document.createElement('canvas'); out.width = A4_W; out.height = A4_H;
+  const octx = out.getContext('2d'); octx.fillStyle = '#ffffff'; octx.fillRect(0,0,A4_W,A4_H);
+  octx.drawImage(mainCanvas, 0, 0);
+  return out.toDataURL('image/png');
+}
+document.getElementById('btnImport').onclick = () => window.Android?.pickImage?.();
+document.getElementById('btnImportFont').onclick = () => window.Android?.pickFont?.();
+document.getElementById('btnImportBrushTip').onclick = () => window.Android?.pickBrushTip?.();
+document.getElementById('btnSave').onclick = () => { window.Android?.savePng?.(exportFlatA4()); toast('Saving to Gallery...'); };
+document.getElementById('btnPrint').onclick = () => { window.Android?.printA4?.(exportFlatA4()); };
+document.getElementById('btnBgCutout').onclick = () => {
+  closePopovers();
+  const l = getActiveLayer();
+  if(!l || l.type !== 'image'){ toast('Select an Image layer first'); return; }
+  const c = document.createElement('canvas'); c.width = l.w; c.height = l.h;
+  c.getContext('2d').drawImage(l.img, 0, 0, l.w, l.h);
+  window.Android?.removeBg?.(c.toDataURL('image/png'));
+  toast('Removing background...');
+};
+
+window.onImagePicked = dataUrl => {
   const img = new Image();
   img.onload = () => {
-    const sc = Math.min((A4_W * 0.75) / img.width, (A4_H * 0.75) / img.height);
-    const w = img.width * sc, h = img.height * sc, bx = (A4_W - w) / 2, by = (A4_H - h) / 2;
-    const lay = createLayer('Imported Image', bx, by, w, h);
-    lay.ctx.drawImage(img, bx, by, w, h);
-    layers.push(lay); activeIdx = layers.length - 1;
-    openSubTool('move', null); saveHistory(); render(); renderLayersUI();
+    saveHistory();
+    const s = Math.min(800/img.width, 1000/img.height, 1);
+    const nl = { id: uid(), name: 'Photo', type: 'image', visible: true, opacity: 1, x: A4_W/2, y: A4_H/2, scale: s, rot: 0, img, w: img.width, h: img.height };
+    state.layers.push(nl); state.activeLayerId = nl.id;
+    setTool('transform'); refreshLayersUI(); renderAll();
   };
-  img.src = url;
+  img.src = dataUrl;
+};
+window.onBgRemoved = dataUrl => {
+  const l = getActiveLayer(); if(!l || l.type !== 'image') return;
+  const img = new Image();
+  img.onload = () => { l.img = img; l.w = img.width; l.h = img.height; renderAll(); toast('Background removed!'); };
+  img.src = dataUrl;
+};
+window.onFontPicked = (name, url) => {
+  const f = new FontFace(name, `url(${url})`);
+  f.load().then(loaded => {
+    document.fonts.add(loaded);
+    state.fonts.push({ name, family: `'${name}'` });
+    state.textDraft.family = `'${name}'`;
+    renderFontChips(); updateFontPreview(); toast('Font added: ' + name);
+  });
+};
+window.onBrushTipPicked = dataUrl => {
+  const img = new Image(); img.onload = () => { state.customBrushImg = img; toast('Custom brush loaded!'); };
+  img.src = dataUrl;
 };
 
-function runAiCutout() { if (!window.AndroidBridge) return; document.getElementById('loader').classList.add('show'); window.AndroidBridge.runAiCutout(layers[activeIdx].canvas.toDataURL('image/png')); }
-window.onAiCutoutDone = function(url) { document.getElementById('loader').classList.remove('show'); const img = new Image(); img.onload = () => { const l = layers[activeIdx]; l.ctx.clearRect(0,0,A4_W,A4_H); l.ctx.drawImage(img,0,0); saveHistory(); render(); }; img.src = url; };
-window.onAiCutoutError = function() { document.getElementById('loader').classList.remove('show'); alert('AI Cutout failed.'); };
-
-function getExportDataUrl() {
-  const out = document.createElement('canvas'); out.width = A4_W; out.height = A4_H;
-  const oc = out.getContext('2d'); oc.fillStyle = '#ffffff'; oc.fillRect(0, 0, A4_W, A4_H);
-  render(); oc.drawImage(viewCanvas, 0, 0); return out.toDataURL('image/png');
-}
-function exportImage() { closePops(); if (window.AndroidBridge) window.AndroidBridge.saveImage(getExportDataUrl()); }
-function printA4() { closePops(); if (window.AndroidBridge) window.AndroidBridge.printA4(getExportDataUrl()); }
-
-init();
+/* Init */
+state.layers.push(createDrawingLayer('Layer 1'));
+state.activeLayerId = state.layers[0].id;
+fitA4(); renderFontChips(); refreshLayersUI(); syncSlidersToContext(); renderAll();
+window.addEventListener('resize', fitA4);
 </script>
 </body>
 </html>
