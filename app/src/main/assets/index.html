@@ -14,22 +14,22 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 #app{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;}
 
 .topbar{
-  height:52px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  height:52px;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;
   background:rgba(20,23,31,0.96);border-bottom:1px solid var(--border);z-index:40;flex-shrink:0;
 }
 .pill-group{
-  display:flex;align-items:center;gap:4px;background:var(--panel2);padding:4px;
+  display:flex;align-items:center;gap:3px;background:var(--panel2);padding:4px;
   border-radius:14px;border:1px solid var(--border);
 }
 .btn{
-  height:34px;min-width:34px;padding:0 10px;border:none;border-radius:10px;background:transparent;
-  color:var(--text);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  height:34px;min-width:32px;padding:0 8px;border:none;border-radius:10px;background:transparent;
+  color:var(--text);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;
 }
 .btn:active{transform:scale(0.95);}
 .btn.active{background:rgba(46,168,255,0.22);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(46,168,255,0.45);}
 .btn.primary{background:var(--accent);color:#06121d;}
 .btn.danger{color:var(--danger);}
-.color-dot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,0.5);cursor:pointer;}
+.color-dot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,0.5);cursor:pointer;flex-shrink:0;}
 .color-input{position:absolute;opacity:0;width:0;height:0;pointer-events:none;}
 
 .workspace{position:relative;flex:1;overflow:hidden;background:#0a0c10;touch-action:none;}
@@ -71,10 +71,10 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .undo-card{background:rgba(24,27,35,0.92);border:1px solid var(--border);border-radius:14px;padding:4px;display:flex;flex-direction:column;gap:4px;}
 
 .popover{
-  position:fixed;top:60px;left:50%;transform:translateX(-50%);width:min(94vw,380px);max-height:74vh;
+  position:fixed;top:60px;left:50%;transform:translateX(-50%);width:min(94vw,400px);max-height:76vh;
   overflow-y:auto;background:rgba(24,27,35,0.98);backdrop-filter:blur(16px);
   border:1px solid var(--border);border-radius:18px;padding:12px;z-index:60;
-  box-shadow:0 18px 50px rgba(0,0,0,0.7);display:none;
+  box-shadow:0 18px 50px rgba(0,0,0,0.75);display:none;
 }
 .popover.open{display:block;}
 .pop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
@@ -86,9 +86,26 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
   color:var(--text);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
 }
 .tool-tile.active{border-color:var(--accent);background:rgba(46,168,255,0.18);color:var(--accent);}
-.row-ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:12px;}
+.row-ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-size:12px;}
+.row-ctrl span:first-child{min-width:74px;color:var(--muted);font-weight:600;}
+.row-ctrl span:last-child{min-width:38px;text-align:right;font-weight:700;color:var(--accent);}
 .row-ctrl input[type="range"]{flex:1;accent-color:var(--accent);}
 .field{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:#10131a;color:var(--text);font-size:13px;outline:none;}
+
+/* Procreate Brush Studio */
+.brush-preview-wrap{
+  background:#ffffff;border-radius:14px;border:1px solid var(--border);padding:4px;margin-bottom:10px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.12);
+}
+#brushPreviewCanvas{width:100%;height:84px;display:block;border-radius:10px;}
+.brush-list{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px;max-height:175px;overflow-y:auto;}
+.brush-card{
+  background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:8px 10px;
+  display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;color:var(--text);
+}
+.brush-card.active{border-color:var(--accent);background:rgba(46,168,255,0.16);}
+.brush-card-name{font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;}
+.brush-card-sub{font-size:10px;color:var(--muted);}
 
 .font-preview-box{
   background:#fff;color:#111;border-radius:12px;padding:12px;text-align:center;min-height:56px;
@@ -137,7 +154,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
       <button class="btn primary" id="btnSave">Save</button>
     </div>
     <div class="pill-group">
-      <button class="btn" id="btnTools">🛠️ Tools</button>
+      <button class="btn" id="btnTools">🛠️</button>
+      <button class="btn active" id="btnBrushQuick" title="Brush Studio">🖌️</button>
       <button class="btn" id="btnText">Aa</button>
       <button class="btn" id="btnLayers">📑</button>
       <label class="color-dot" id="colorDot" style="background:#111111;">
@@ -161,7 +179,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
     <div class="side-controls">
       <div class="slider-card">
         <div class="slider-block">
-          <div class="slider-label" id="sizeLabel">Size</div>
+          <div class="slider-label" id="sizeLabel">Brush</div>
           <div class="slider-tag" id="sizeVal">24px</div>
           <button class="step-btn" id="sizePlus">+</button>
           <div class="v-slider-wrap">
@@ -206,26 +224,30 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
   </div>
 </div>
 
+<!-- Procreate-style Brush Studio -->
 <div class="popover" id="popBrush">
   <div class="pop-head">
-    <span class="pop-title">Brush Studio</span>
-    <button class="btn" onclick="closePopovers()">✕</button>
+    <span class="pop-title">🖌️ Brush Studio</span>
+    <div style="display:flex;gap:4px;">
+      <button class="btn primary" style="height:28px;font-size:11px;" id="btnImportBrushTip">➕ Add Brush</button>
+      <button class="btn" onclick="closePopovers()">✕</button>
+    </div>
   </div>
-  <div class="grid-2" id="brushTypes">
-    <button class="tool-tile active" data-brush="monoline">Monoline Pen</button>
-    <button class="tool-tile" data-brush="ink">Tapered Ink</button>
-    <button class="tool-tile" data-brush="airbrush">Soft Airbrush</button>
-    <button class="tool-tile" data-brush="stipple">Stipple Dots</button>
-    <button class="tool-tile" data-brush="neon">Neon Glow</button>
-    <button class="tool-tile" id="btnImportBrushTip">➕ Import PNG Tip</button>
+  <div class="brush-preview-wrap">
+    <canvas id="brushPreviewCanvas" width="360" height="84"></canvas>
   </div>
-  <div class="row-ctrl"><span>Softness</span><input type="range" id="brushSoftness" min="0" max="100" value="15"><span id="brushSoftVal">15%</span></div>
-  <div class="row-ctrl"><span>Spacing</span><input type="range" id="brushSpacing" min="2" max="60" value="8"><span id="brushSpaceVal">8%</span></div>
+  <div class="brush-list" id="brushList"></div>
+  <div class="row-ctrl"><span>Size</span><input type="range" id="bsSize" min="1" max="200" value="24"><span id="bsSizeVal">24px</span></div>
+  <div class="row-ctrl"><span>Opacity</span><input type="range" id="bsOpacity" min="5" max="100" value="100"><span id="bsOpacityVal">100%</span></div>
+  <div class="row-ctrl"><span>Softness</span><input type="range" id="brushSoftness" min="0" max="100" value="10"><span id="brushSoftVal">10%</span></div>
+  <div class="row-ctrl"><span>Spacing</span><input type="range" id="brushSpacing" min="2" max="80" value="8"><span id="brushSpaceVal">8%</span></div>
+  <div class="row-ctrl"><span>Scatter</span><input type="range" id="brushScatter" min="0" max="100" value="0"><span id="brushScatterVal">0%</span></div>
+  <div class="row-ctrl"><span>Taper</span><input type="range" id="brushTaper" min="0" max="100" value="35"><span id="brushTaperVal">35%</span></div>
 </div>
 
 <div class="popover" id="popEraser">
   <div class="pop-head">
-    <span class="pop-title">Eraser Studio</span>
+    <span class="pop-title">🧽 Eraser Studio</span>
     <button class="btn" onclick="closePopovers()">✕</button>
   </div>
   <div class="grid-2" id="eraserTypes">
@@ -311,10 +333,23 @@ const rulerLeft = document.getElementById('rulerLeft');
 
 window.onerror = (msg) => { toast('Err: ' + msg); };
 
+const PRESET_BRUSHES = [
+  { id: 'monoline', name: 'Monoline', sub: 'Clean smooth line', soft: 5, space: 6, scatter: 0, taper: 0 },
+  { id: 'ink', name: 'Tapered Ink', sub: 'Calligraphy & Lining', soft: 4, space: 5, scatter: 0, taper: 75 },
+  { id: 'airbrush', name: 'Soft Airbrush', sub: 'Smooth shading', soft: 85, space: 10, scatter: 0, taper: 20 },
+  { id: 'charcoal', name: 'Charcoal', sub: 'Textured pencil grain', soft: 25, space: 12, scatter: 28, taper: 30 },
+  { id: 'stipple', name: 'Stipple Dots', sub: 'Tattoo dotwork', soft: 10, space: 24, scatter: 55, taper: 0 },
+  { id: 'watercolor', name: 'Watercolor', sub: 'Soft translucent wash', soft: 70, space: 15, scatter: 12, taper: 15 },
+  { id: 'chisel', name: 'Chisel Marker', sub: 'Flat angled nib', soft: 5, space: 6, scatter: 0, taper: 15 },
+  { id: 'neon', name: 'Neon Glow', sub: 'Bright glowing core', soft: 20, space: 6, scatter: 0, taper: 25 }
+];
+
 let state = {
   tool: 'brush',
   color: '#111111',
-  brushType: 'monoline', brushSize: 24, brushOpacity: 100, brushSoftness: 15, brushSpacing: 8, customBrushImg: null,
+  brushes: [...PRESET_BRUSHES],
+  brushId: 'monoline',
+  brushSize: 24, brushOpacity: 100, brushSoftness: 10, brushSpacing: 8, brushScatter: 0, brushTaper: 35,
   eraserType: 'hard', eraserSize: 40, eraserOpacity: 100, eraserSoftness: 25,
   rulerUnit: 'cm',
   view: { x: 20, y: 20, scale: 0.25, rot: 0 },
@@ -458,6 +493,7 @@ function syncSlidersToContext(){
     sLbl.textContent = 'Brush'; sSlider.min = 1; sSlider.max = 200; sSlider.value = state.brushSize; sVal.textContent = state.brushSize + 'px';
     oSlider.value = state.brushOpacity; oVal.textContent = state.brushOpacity + '%';
   }
+  syncBrushStudioUI();
 }
 
 function applyUniversalSize(val){
@@ -550,33 +586,130 @@ function traceSelPath(ctx, pts){
 }
 setInterval(()=>{ if(state.sel.active && state.sel.path){ state.sel.antsOffset = (state.sel.antsOffset + 1.5) % 100; drawOverlay(); } }, 80);
 
-function stampBrush(ctx, x, y, isErase){
-  const size = isErase ? state.eraserSize : state.brushSize;
+/* Procreate-style Brush & Tinted Custom Tip Engine */
+let _tintCache = { key: '', canvas: null };
+function getTintedBrush(img, color){
+  const key = img.src + '|' + color;
+  if(_tintCache.key === key && _tintCache.canvas) return _tintCache.canvas;
+  const c = document.createElement('canvas'); c.width = img.width || 128; c.height = img.height || 128;
+  const cx = c.getContext('2d');
+  cx.drawImage(img, 0, 0, c.width, c.height);
+  cx.globalCompositeOperation = 'source-in';
+  cx.fillStyle = color; cx.fillRect(0, 0, c.width, c.height);
+  _tintCache = { key, canvas: c };
+  return c;
+}
+
+function stampBrush(ctx, x, y, isErase, scaleMul = 1){
+  const baseSize = isErase ? state.eraserSize : state.brushSize;
+  const size = Math.max(1.5, baseSize * scaleMul);
   const op = (isErase ? state.eraserOpacity : state.brushOpacity) / 100;
   const soft = (isErase ? state.eraserSoftness : state.brushSoftness) / 100;
-  ctx.save(); ctx.globalAlpha = op;
+  const scatter = isErase ? 0 : (state.brushScatter / 100) * size * 0.8;
+  const sx = x + (scatter ? (Math.random() - 0.5) * scatter : 0);
+  const sy = y + (scatter ? (Math.random() - 0.5) * scatter : 0);
+
+  ctx.save();
+  ctx.globalAlpha = op;
   ctx.globalCompositeOperation = isErase ? 'destination-out' : 'source-over';
-  if(!isErase && state.customBrushImg){ ctx.drawImage(state.customBrushImg, x - size/2, y - size/2, size, size); ctx.restore(); return; }
+
+  const curBrush = state.brushes.find(b => b.id === state.brushId);
+  if(!isErase && curBrush && curBrush.img){
+    const tinted = getTintedBrush(curBrush.img, state.color);
+    if(soft > 0.1) ctx.filter = `blur(${(soft * size * 0.08).toFixed(1)}px)`;
+    ctx.drawImage(tinted, sx - size/2, sy - size/2, size, size);
+    ctx.restore(); return;
+  }
+
   const rad = size / 2;
-  if((!isErase && state.brushType === 'airbrush') || (isErase && state.eraserType === 'soft') || soft > 0.25){
-    const g = ctx.createRadialGradient(x, y, rad * (1 - soft), x, y, Math.max(1, rad));
-    g.addColorStop(0, isErase ? 'rgba(0,0,0,1)' : state.color); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
-  } else if(!isErase && state.brushType === 'stipple'){
-    ctx.fillStyle = state.color;
-    for(let i=0;i<6;i++){
-      const ox = (Math.random()-0.5)*size, oy = (Math.random()-0.5)*size;
-      ctx.beginPath(); ctx.arc(x+ox, y+oy, Math.max(1, size*0.12), 0, Math.PI*2); ctx.fill();
+  if((!isErase && (state.brushId === 'airbrush' || state.brushId === 'watercolor')) || (isErase && state.eraserType === 'soft') || soft > 0.18){
+    const inner = Math.max(0, rad * (1 - soft));
+    const g = ctx.createRadialGradient(sx, sy, inner * 0.5, sx, sy, Math.max(1, rad));
+    if(state.brushId === 'watercolor' && !isErase){
+      ctx.globalAlpha = op * 0.28;
     }
-  } else if(!isErase && state.brushType === 'neon'){
-    ctx.shadowColor = state.color; ctx.shadowBlur = size * 0.6; ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(x, y, Math.max(1, rad*0.55), 0, Math.PI*2); ctx.fill();
-  } else if(isErase && state.eraserType === 'chisel'){
-    ctx.fillStyle = '#000'; ctx.translate(x,y); ctx.rotate(0.4); ctx.fillRect(-rad, -rad*0.4, size, size*0.8);
+    g.addColorStop(0, isErase ? 'rgba(0,0,0,1)' : state.color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI*2); ctx.fill();
+  } else if(!isErase && state.brushId === 'stipple'){
+    ctx.fillStyle = state.color;
+    for(let i=0;i<5;i++){
+      const ox = (Math.random()-0.5)*size, oy = (Math.random()-0.5)*size;
+      ctx.beginPath(); ctx.arc(sx+ox, sy+oy, Math.max(1, size*0.11), 0, Math.PI*2); ctx.fill();
+    }
+  } else if(!isErase && state.brushId === 'charcoal'){
+    ctx.fillStyle = state.color;
+    for(let i=0;i<8;i++){
+      const ox = (Math.random()-0.5)*size*0.7, oy = (Math.random()-0.5)*size*0.7;
+      ctx.globalAlpha = op * (0.25 + Math.random()*0.4);
+      ctx.beginPath(); ctx.arc(sx+ox, sy+oy, Math.max(1, rad*0.35), 0, Math.PI*2); ctx.fill();
+    }
+  } else if(!isErase && state.brushId === 'neon'){
+    ctx.shadowColor = state.color; ctx.shadowBlur = size * 0.65; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(sx, sy, Math.max(1, rad*0.55), 0, Math.PI*2); ctx.fill();
+  } else if((!isErase && state.brushId === 'chisel') || (isErase && state.eraserType === 'chisel')){
+    ctx.fillStyle = isErase ? '#000' : state.color;
+    ctx.translate(sx, sy); ctx.rotate(0.45); ctx.fillRect(-rad, -rad*0.35, size, size*0.7);
   } else {
-    ctx.fillStyle = isErase ? '#000' : state.color; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = isErase ? '#000' : state.color;
+    ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI*2); ctx.fill();
   }
   ctx.restore();
+}
+
+function renderBrushPreview(){
+  const c = document.getElementById('brushPreviewCanvas');
+  if(!c) return;
+  const cx = c.getContext('2d');
+  cx.clearRect(0, 0, c.width, c.height);
+  const savedSize = state.brushSize;
+  state.brushSize = Math.min(44, Math.max(4, state.brushSize * 0.55));
+  const steps = 65;
+  const stepDist = Math.max(1.5, state.brushSize * (state.brushSpacing / 100));
+  let prevX = 24, prevY = 42;
+  for(let i=0; i<=steps; i++){
+    const t = i / steps;
+    const x = 24 + t * (c.width - 48);
+    const y = 42 + Math.sin(t * Math.PI * 2) * 24;
+    const taperMul = state.brushTaper > 0 ? (1 - (state.brushTaper/100) * Math.pow(Math.abs(t*2 - 1), 1.6)) : 1;
+    const d = Math.hypot(x - prevX, y - prevY);
+    if(i === 0 || d >= stepDist){
+      stampBrush(cx, x, y, false, Math.max(0.18, taperMul));
+      prevX = x; prevY = y;
+    }
+  }
+  state.brushSize = savedSize;
+}
+
+function renderBrushList(){
+  const box = document.getElementById('brushList'); box.innerHTML = '';
+  state.brushes.forEach(b => {
+    const el = document.createElement('button');
+    el.className = 'brush-card' + (state.brushId === b.id ? ' active' : '');
+    el.innerHTML = `<div class="brush-card-name"><span>${b.name}</span><span>${b.img ? '⭐' : ''}</span></div><div class="brush-card-sub">${b.sub}</div>`;
+    el.onclick = () => {
+      state.brushId = b.id;
+      state.brushSoftness = b.soft; state.brushSpacing = b.space;
+      state.brushScatter = b.scatter; state.brushTaper = b.taper;
+      setTool('brush'); renderBrushList(); syncBrushStudioUI();
+    };
+    box.appendChild(el);
+  });
+}
+
+function syncBrushStudioUI(){
+  const bind = (id, vid, val, suf) => {
+    const el = document.getElementById(id), v = document.getElementById(vid);
+    if(el) el.value = val;
+    if(v) v.textContent = val + suf;
+  };
+  bind('bsSize', 'bsSizeVal', state.brushSize, 'px');
+  bind('bsOpacity', 'bsOpacityVal', state.brushOpacity, '%');
+  bind('brushSoftness', 'brushSoftVal', state.brushSoftness, '%');
+  bind('brushSpacing', 'brushSpaceVal', state.brushSpacing, '%');
+  bind('brushScatter', 'brushScatterVal', state.brushScatter, '%');
+  bind('brushTaper', 'brushTaperVal', state.brushTaper, '%');
+  renderBrushPreview();
 }
 
 function hitTestLayer(l, ax, ay){
@@ -653,8 +786,7 @@ stage.addEventListener('pointerdown', e => {
   }
   if(state.tool === 'eraser'){
     if(!l) return;
-    saveHistory();
-    l = ensureRasterized(l);
+    saveHistory(); l = ensureRasterized(l);
     activeAction = 'eraser'; l.hasContent = true;
     stampBrush(l.canvas.getContext('2d'), pt.x, pt.y, true);
     refreshLayersUI(); renderAll(); return;
@@ -711,11 +843,13 @@ stage.addEventListener('pointermove', e => {
     drawOverlay();
   } else if((activeAction === 'brush' || activeAction === 'eraser') && l && l.type === 'drawing'){
     const dist = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y);
-    const step = Math.max(2, (activeAction==='eraser'?state.eraserSize:state.brushSize) * (state.brushSpacing/100));
+    const bSize = activeAction==='eraser' ? state.eraserSize : state.brushSize;
+    const step = Math.max(1.5, bSize * (state.brushSpacing / 100));
+    const taperRatio = (activeAction === 'brush' && state.brushTaper > 0) ? Math.max(0.35, 1 - (dist / 85) * (state.brushTaper / 100)) : 1;
     const ctx = l.canvas.getContext('2d');
     for(let d=0; d<=dist; d+=step){
       const t = dist ? d/dist : 0;
-      stampBrush(ctx, lastPt.x + (pt.x-lastPt.x)*t, lastPt.y + (pt.y-lastPt.y)*t, activeAction === 'eraser');
+      stampBrush(ctx, lastPt.x + (pt.x-lastPt.x)*t, lastPt.y + (pt.y-lastPt.y)*t, activeAction === 'eraser', taperRatio);
     }
     renderAll();
   }
@@ -955,31 +1089,43 @@ function openPopover(id){ const el = document.getElementById(id); const was = el
 function setTool(t){
   state.tool = t;
   document.querySelectorAll('#popTools [data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  document.getElementById('btnBrushQuick').classList.toggle('active', t === 'brush');
   document.getElementById('cutBar').classList.toggle('open', t === 'cut');
   if(t !== 'cut'){ state.sel.path = null; state.sel.active = false; state.sel.inverted = false; }
   syncSlidersToContext(); drawOverlay();
 }
 
 document.getElementById('btnTools').onclick = () => openPopover('popTools');
+document.getElementById('btnBrushQuick').onclick = () => {
+  setTool('brush'); renderBrushList(); syncBrushStudioUI(); openPopover('popBrush');
+};
 document.getElementById('btnLayers').onclick = () => { refreshLayersUI(); openPopover('popLayers'); };
 document.getElementById('btnText').onclick = () => {
   state.textDraft.editLayerId = null; document.getElementById('textModalTitle').textContent = 'Add Text & Fonts';
   document.getElementById('btnApplyText').textContent = 'Add Text to A4'; renderFontChips(); updateFontPreview(); openPopover('popText');
 };
-document.getElementById('btnOpenBrushStudio').onclick = () => { setTool('brush'); openPopover('popBrush'); };
+document.getElementById('btnOpenBrushStudio').onclick = () => { setTool('brush'); renderBrushList(); syncBrushStudioUI(); openPopover('popBrush'); };
 document.getElementById('btnOpenEraserStudio').onclick = () => { setTool('eraser'); openPopover('popEraser'); };
-document.querySelectorAll('#popTools [data-tool]').forEach(b => b.onclick = () => { setTool(b.dataset.tool); closePopovers(); });
-document.querySelectorAll('#brushTypes [data-brush]').forEach(b => b.onclick = () => { state.brushType = b.dataset.brush; state.customBrushImg = null; document.querySelectorAll('#brushTypes [data-brush]').forEach(x => x.classList.toggle('active', x===b)); });
+document.querySelectorAll('#popTools [data-tool]').forEach(b => b.onclick = () => {
+  const t = b.dataset.tool; setTool(t); closePopovers();
+  if(t === 'brush'){ renderBrushList(); syncBrushStudioUI(); openPopover('popBrush'); }
+});
 document.querySelectorAll('#eraserTypes [data-eraser]').forEach(b => b.onclick = () => { state.eraserType = b.dataset.eraser; document.querySelectorAll('#eraserTypes [data-eraser]').forEach(x => x.classList.toggle('active', x===b)); });
 document.querySelectorAll('#cutBar [data-sel]').forEach(b => b.onclick = () => { state.sel.mode = b.dataset.sel; document.querySelectorAll('#cutBar [data-sel]').forEach(x => x.classList.toggle('active', x===b)); });
-document.getElementById('brushSoftness').oninput = e => { state.brushSoftness = +e.target.value; document.getElementById('brushSoftVal').textContent = e.target.value+'%'; };
-document.getElementById('brushSpacing').oninput = e => { state.brushSpacing = +e.target.value; document.getElementById('brushSpaceVal').textContent = e.target.value+'%'; };
+
+document.getElementById('bsSize').oninput = e => { state.brushSize = +e.target.value; syncSlidersToContext(); };
+document.getElementById('bsOpacity').oninput = e => { state.brushOpacity = +e.target.value; syncSlidersToContext(); };
+document.getElementById('brushSoftness').oninput = e => { state.brushSoftness = +e.target.value; syncBrushStudioUI(); };
+document.getElementById('brushSpacing').oninput = e => { state.brushSpacing = +e.target.value; syncBrushStudioUI(); };
+document.getElementById('brushScatter').oninput = e => { state.brushScatter = +e.target.value; syncBrushStudioUI(); };
+document.getElementById('brushTaper').oninput = e => { state.brushTaper = +e.target.value; syncBrushStudioUI(); };
 document.getElementById('eraserSoftness').oninput = e => { state.eraserSoftness = +e.target.value; document.getElementById('eraserSoftVal').textContent = e.target.value+'%'; };
+
 document.getElementById('universalSize').oninput = e => applyUniversalSize(+e.target.value);
 document.getElementById('universalOpacity').oninput = e => applyUniversalOpacity(+e.target.value);
 document.getElementById('sizePlus').onclick = () => applyUniversalSize(+document.getElementById('universalSize').value + 4);
 document.getElementById('sizeMinus').onclick = () => applyUniversalSize(+document.getElementById('universalSize').value - 4);
-document.getElementById('colorPicker').oninput = e => { state.color = e.target.value; document.getElementById('colorDot').style.background = state.color; updateFontPreview(); };
+document.getElementById('colorPicker').oninput = e => { state.color = e.target.value; document.getElementById('colorDot').style.background = state.color; updateFontPreview(); renderBrushPreview(); };
 document.getElementById('rulerUnitBtn').onclick = () => {
   const order = ['cm','inch','mm']; state.rulerUnit = order[(order.indexOf(state.rulerUnit)+1)%3];
   document.getElementById('rulerUnitBtn').textContent = state.rulerUnit; drawRulers(); drawOverlay();
@@ -1030,12 +1176,19 @@ window.onFontPicked = (name, url) => {
   });
 };
 window.onBrushTipPicked = dataUrl => {
-  const img = new Image(); img.onload = () => { state.customBrushImg = img; toast('Custom brush loaded!'); }; img.src = dataUrl;
+  const img = new Image();
+  img.onload = () => {
+    const id = 'custom_' + Date.now();
+    state.brushes.push({ id, name: 'Custom Brush', sub: 'Imported PNG tip', soft: 5, space: 10, scatter: 0, taper: 20, img });
+    state.brushId = id; setTool('brush'); renderBrushList(); syncBrushStudioUI();
+    toast('Custom brush added!');
+  };
+  img.src = dataUrl;
 };
 
 state.layers.push(createDrawingLayer('Layer 1'));
 state.activeLayerId = state.layers[0].id;
-fitA4(); renderFontChips(); refreshLayersUI(); syncSlidersToContext(); renderAll();
+fitA4(); renderFontChips(); renderBrushList(); refreshLayersUI(); syncSlidersToContext(); renderAll();
 window.addEventListener('resize', fitA4);
 </script>
 </body>
